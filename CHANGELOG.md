@@ -26,6 +26,7 @@ There are no versioned releases: every push to `main` that passes the tests is p
 - Help tab, set apart on the right with its own icon, that shows the README and, from there, this changelog.
 - All public repositories of configured profiles and organisations are listed, not only those with open pull requests.
 - Logo in the header, icons for browsers, iOS, Android, macOS and Windows, and a preview image for GitHub and the README.
+- "Fork me on GitHub" ribbon in the colours of the logo.
 - Docker Compose setup for local development on port 8888.
 - Unit tests, run by GitHub Actions.
 - Weekly Dependabot updates for GitHub Actions, the Docker image, Bootstrap, Bootstrap Icons, marked and smol-toml, with a check that `vendor/`

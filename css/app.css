@@ -310,3 +310,56 @@
 .help td code {
   overflow-wrap: anywhere;
 }
+
+/* "Fork me" in the colours of the logo: a bar at the end of the page, on wide screens a ribbon in the corner. */
+.ribbon > a {
+  display: block;
+  padding: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #fff;
+  text-align: center;
+  text-decoration: none;
+  background: linear-gradient(90deg, #7c3aed, #2563eb 55%, #0e7490);
+}
+
+.ribbon > a:hover {
+  text-decoration: underline;
+}
+
+.ribbon > a:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -4px;
+}
+
+@media (width >= 768px) {
+  .ribbon {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 9rem;
+    height: 9rem;
+    overflow: hidden;
+    pointer-events: none; /* the empty part of the box must not block what is below */
+  }
+
+  .ribbon > a {
+    position: absolute;
+    top: 2.125rem;
+    right: -4.125rem;
+    width: 14rem;
+    padding-block: 0.25rem;
+    pointer-events: auto;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.35);
+    transform: rotate(45deg);
+  }
+
+  /* Make room for the ribbon where the margin beside the page is too narrow for it. */
+  main > header {
+    padding-inline-end: max(0px, 7rem - (100vw - 100%) / 2);
+  }
+
+  #tabs > :last-child {
+    margin-inline-end: max(0px, 3.75rem - (100vw - 100%) / 2);
+  }
+}
