@@ -9,8 +9,8 @@ Helper for FOSS maintainers developed with Agentic help. Thanks to Claude Code!
 
 A static page that lists the open pull requests of configurable GitHub repositories and profiles,
 grouped by repository, with their build (green/red/running) and review (approved/changes requested) state.
-Repositories can be collapsed, which the browser remembers. The search in each tab filters by repository, number and
-title of the pull requests; Enter jumps to the first match, another Enter opens it.
+Repositories can be collapsed, which the browser remembers. The search in each tab filters by repository, number,
+title and author of the pull requests; Enter jumps to the first match, another Enter opens it.
 Click a column header to sort the pull requests of that repository, click again to reverse the order.
 Repositories without open pull requests are greyed out.
 The buttons at the top switch between light, dark and automatic colours; the browser remembers the choice.

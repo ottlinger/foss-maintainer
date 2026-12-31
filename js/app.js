@@ -124,7 +124,7 @@ function repoSection(group, entry) {
   const heading = el('h2', { class: 'repo-heading' },
     el('a', { href: `https://github.com/${repo}/pulls`, target: '_blank', rel: 'noopener' }, repo),
     ' ', badge(['theme-secondary', String(prs.length)]));
-  const rows = prs.map((pr) => ({ pr, node: row(pr), text: `${repo} #${pr.number} ${pr.title}` }));
+  const rows = prs.map((pr) => ({ pr, node: row(pr), text: `${repo} #${pr.number} ${pr.title} ${pr.author}` }));
   const section = { key, entry, rows, notices: el('div') };
 
   section.button = el('button', {
@@ -316,8 +316,8 @@ function createTabs(groups) {
     group.sorts = new Map();
     group.search = el('input', {
       type: 'search', class: 'form-control', autocomplete: 'off', spellcheck: 'false',
-      placeholder: 'Find repository or pull request, Enter jumps to the first match',
-      'aria-label': `Find repository or pull request in ${group.name}`,
+      placeholder: 'Find repository, pull request or author, Enter jumps to the first match',
+      'aria-label': `Find repository, pull request or author in ${group.name}`,
     });
     group.hits = el('p', { class: 'pr-meta search-hits', role: 'status' });
     group.body = el('div');
