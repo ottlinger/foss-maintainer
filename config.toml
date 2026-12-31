@@ -7,7 +7,7 @@
 #             https://github.com/<owner>         all public repositories of a profile/organisation
 
 [servers.asf]
-name = "ASF"
+name = "Work at the ASF"
 servers = [
   "https://github.com/apache/creadur-rat",
   "https://github.com/apache/creadur-whisker",
@@ -18,3 +18,7 @@ servers = [
 [servers.profile]
 name = "My GH profile"
 servers = "https://github.com/ottlinger/"
+
+[servers.profile]
+name = "VoteEasy"
+servers = "https://github.com/voteeasy/"
