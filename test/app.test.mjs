@@ -2,9 +2,12 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+import { MAX_AGE_MS, isFresh, readCache, writeCache } from '../js/cache.js';
 import { parseConfig, parseTarget } from '../js/config.js';
 import { buildFromChecks, buildFromRollup, buildQueries, reviewFromGraphql } from '../js/github.js';
+import { formatDateTime } from '../js/format.js';
 import { matches } from '../js/search.js';
+import { DEFAULT_SORT, comparePullRequests, nextSort } from '../js/sort.js';
 
 const NO_STATUS = { state: 'pending', total_count: 0 };
 const run = (conclusion, status = 'completed') => ({ status, conclusion });
@@ -68,4 +71,51 @@ test('search needs all words, in any order and case', () => {
   const text = 'apache/creadur-rat #859 RAT-163: Add Gradle plugin';
   for (const query of ['', 'creadur-rat', '#859', 'gradle RAT-163', '  Plugin  ']) assert.ok(matches(query, text), query);
   assert.ok(!matches('gradle whisker', text));
+});
+
+test('dates are ISO formatted in local time', () => {
+  assert.equal(formatDateTime(new Date(2026, 11, 31, 23, 31)), '2026-12-31 23:31');
+  assert.equal(formatDateTime(new Date(2026, 0, 2, 3, 4)), '2026-01-02 03:04');
+});
+
+test('sorting by column and direction, ties by last update', () => {
+  const prs = [
+    { number: 9, updated: '2026-01-01T00:00:00Z', build: 'success', review: 'none' },
+    { number: 10, updated: '2026-01-03T00:00:00Z', build: 'failure', review: 'none' },
+    { number: 2, updated: '2026-01-02T00:00:00Z', build: 'success', review: 'approved' },
+  ];
+  const sorted = (order) => prs.toSorted((a, b) => comparePullRequests(order, a, b)).map(({ number }) => number);
+  assert.deepEqual(sorted(DEFAULT_SORT), [10, 2, 9]);
+  assert.deepEqual(sorted({ column: 'number', descending: false }), [2, 9, 10]);
+  assert.deepEqual(sorted({ column: 'build', descending: false }), [10, 2, 9]);
+  assert.deepEqual(sorted({ column: 'build', descending: true }), [2, 9, 10]);
+  assert.deepEqual(sorted({ column: 'review', descending: false }), [2, 10, 9]);
+});
+
+test('clicking a column sorts by it, clicking again reverses', () => {
+  const first = nextSort(DEFAULT_SORT, 'build');
+  assert.deepEqual(first, { column: 'build', descending: false });
+  assert.deepEqual(nextSort(first, 'build'), { column: 'build', descending: true });
+  assert.deepEqual(nextSort(first, 'number'), { column: 'number', descending: true });
+});
+
+test('cache returns what was stored unless the configuration changed', () => {
+  const items = new Map();
+  const storage = { getItem: (key) => items.get(key) ?? null, setItem: (key, value) => items.set(key, value) };
+  const group = { id: 'a', targets: [{ owner: 'o', repo: null }] };
+  assert.equal(readCache(storage, group), null);
+  const repos = [{ repo: 'o/r', loaded: 1, prs: [{ number: 1, build: 'success' }, { number: 2, build: 'unknown' }] }];
+  writeCache(storage, group, { loaded: 1, warnings: [], repos });
+  const { repos: [{ prs }], loaded } = readCache(storage, group);
+  assert.equal(loaded, 1);
+  assert.deepEqual(prs.map(({ build }) => build), ['success', 'loading']);
+  assert.equal(repos[0].prs[1].build, 'unknown');
+  assert.equal(readCache(storage, { ...group, targets: [{ owner: 'other', repo: null }] }), null);
+});
+
+test('cache expires and a full storage is not an error', () => {
+  assert.ok(isFresh({ loaded: 1000 }, 1000 + MAX_AGE_MS - 1));
+  assert.ok(!isFresh({ loaded: 1000 }, 1000 + MAX_AGE_MS));
+  const full = { setItem() { throw new Error('quota'); } };
+  writeCache(full, { id: 'a', targets: [] }, { loaded: 1, warnings: [], repos: [] });
 });

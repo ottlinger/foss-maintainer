@@ -5,6 +5,11 @@ A static page that lists the open pull requests of configurable GitHub repositor
 grouped by repository, with their build (green/red/running) and review (approved/changes requested) state.
 Repositories can be collapsed, which the browser remembers. The search in each tab filters by repository, number and
 title of the pull requests; Enter jumps to the first match, another Enter opens it.
+Click a column header to sort the pull requests of that repository, click again to reverse the order.
+Repositories without open pull requests are greyed out.
+
+Loaded data is kept in the browser for 15 minutes, so opening the page again does not cost requests. *Refresh* at the top
+loads everything again, *Refresh* next to a repository only that one; the time next to it tells when it was loaded.
 The data is read live from the GitHub API in the browser. There is no build step and no backend.
 
 See [CHANGELOG.md](CHANGELOG.md) for what has changed.
@@ -35,7 +40,8 @@ In the repository settings under *Pages* choose *Deploy from a branch*, then `ma
 
 Without a token GitHub allows 60 requests per hour and IP address. Pull requests and reviews are always shown,
 but reading a build takes two requests, so only about 30 builds per hour can be loaded, newest first.
-The others are shown as "Unknown". Finished builds are cached for 10 minutes.
+The others are shown as "Unknown". Finished builds are cached for 10 minutes, also
+when refreshing; a new push to the pull request always loads its build again.
 
 With a token (button at the top right) everything is loaded in a few requests. A fine-grained token with access to
 public repositories and no further permissions is meant to suffice. It is kept in the session storage of the

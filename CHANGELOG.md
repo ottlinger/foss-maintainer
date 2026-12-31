@@ -14,6 +14,11 @@ There are no versioned releases: every push to `main` is published, so entries a
 - Optional GitHub token, kept in the browser tab, to load all builds despite the rate limit.
 - Collapsible repositories; the browser remembers which ones are collapsed.
 - Search in each tab by repository, number and title of the pull requests.
+- Sortable columns (pull request, last update, build, review) for each repository.
+- Dates in ISO format with time, for example `2026-12-31 23:31`.
+- Refresh button for each repository, which loads only that repository again.
+- Loaded data is kept in the browser for 15 minutes and shown if GitHub cannot be reached.
+- Repositories without open pull requests are greyed out and cannot be unfolded.
 - Docker Compose setup for local development on port 8888.
 - Unit tests, run by GitHub Actions.
 - Weekly Dependabot updates for GitHub Actions, the Docker image, Bootstrap and smol-toml, with a check that `vendor/`

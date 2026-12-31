@@ -16,7 +16,8 @@ See [README.md](README.md) for configuration, deployment and local start.
 
 - Run `node --test` after every change and before every commit. All tests must pass.
 - The tests need neither network access nor installed packages. Keep it that way.
-- Add or adapt tests in `test/` when changing the logic in `js/config.js`, `js/github.js` or `js/search.js`.
+- Add or adapt tests in `test/` when changing the logic in any other
+  file in `js/` than `js/app.js`.
 
 ## Changelog
 
@@ -29,7 +30,9 @@ See [README.md](README.md) for configuration, deployment and local start.
 ## Code
 
 - `js/config.js` parses `config.toml`, `js/github.js` talks to the GitHub API, `js/search.js` matches
-  search terms, `js/app.js` renders the page.
+  search terms, `js/sort.js` orders pull requests, `js/format.js` formats dates, `js/cache.js` keeps loaded data in
+  the browser, `js/app.js` renders the page.
+- Show dates as `2026-12-31 23:31`: use `formatDateTime()`, not the locale functions of the browser.
 - Do not edit files in `vendor/`; they are copies of released libraries. To update them change the version in
   `package.json`, then run `npm install --ignore-scripts && npm run vendor`.
 - Insert data from GitHub as text (see `el()` in `js/app.js`), never as HTML.

@@ -1,11 +1,38 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 .repo {
+  position: relative;
   margin-block: 1.5rem;
 }
 
 .repo-summary {
+  min-height: 2rem;
   margin-bottom: 0.75rem;
-  cursor: pointer;
+  padding-inline-end: 15rem; /* room for .repo-actions */
+  overflow-wrap: anywhere;
+}
+
+.repo-actions {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.repo-empty .repo-summary,
+.repo-empty .repo-summary * {
+  color: var(--bs-fg-3);
+}
+
+@media (width < 576px) {
+  .repo-summary {
+    padding-inline-end: 5.5rem;
+  }
+
+  .repo-loaded {
+    display: none;
+  }
 }
 
 .repo-heading {
@@ -23,14 +50,52 @@
   font-size: 0.875rem;
 }
 
-.pr-state {
-  width: 11rem;
+.pr-state,
+.pr-date {
+  width: 10rem;
   white-space: nowrap;
 }
 
-@media (width < 576px) {
-  .pr-state {
+.sort-button {
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.sort-arrow {
+  font-size: 0.75em;
+}
+
+/* Bootstrap hides the header of stacked tables, but it holds the sort buttons. */
+@container (width < 576px) {
+  .pr-state,
+  .pr-date {
     width: auto;
+  }
+
+  .pr-table > thead {
+    position: static;
+    display: block;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip-path: none;
+  }
+
+  .pr-table > thead > tr {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.5rem;
+    padding-inline: 0.5rem;
+  }
+
+  .pr-table > thead > tr > th {
+    border: 0;
   }
 }
 

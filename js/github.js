@@ -8,6 +8,8 @@
 // The search qualifier "status:" is deliberately not used: it disagrees with the
 // check results that GitHub shows on the PR itself.
 
+import { formatDateTime } from './format.js';
+
 const API = 'https://api.github.com';
 const MAX_OPERATORS = 5; // GitHub rejects searches with more AND/OR/NOT operators
 const CACHE_MS = 10 * 60 * 1000;
@@ -68,7 +70,7 @@ async function request(path, { token, body } = {}) {
     const reset = h.has('retry-after')
       ? Date.now() + h.get('retry-after') * 1000
       : h.get('x-ratelimit-reset') * 1000;
-    const when = reset ? ` Try again after ${new Date(reset).toLocaleTimeString()}.` : '';
+    const when = reset ? ` Try again after ${formatDateTime(reset)}.` : '';
     throw new RateLimitError(`GitHub rate limit reached.${when}`);
   }
   if (status === 401) throw new Error('GitHub rejected the token. It may be expired or mistyped.');
@@ -203,6 +205,7 @@ export async function loadBuilds(prs, onUpdate, isCancelled) {
   let limited = false;
   const worker = async () => {
     for (let pr; !isCancelled() && (pr = queue.shift());) {
+      if (pr.build !== 'loading') continue; // replaced by a refresh in the meantime
       const key = `build:${pr.url}@${pr.updated}`;
       const cached = JSON.parse(sessionStorage.getItem(key) ?? 'null');
       if (cached && Date.now() - cached.time < CACHE_MS) {
@@ -212,7 +215,9 @@ export async function loadBuilds(prs, onUpdate, isCancelled) {
       } else {
         try {
           pr.build = await fetchBuild(pr);
-          if (pr.build !== 'pending') {
+          // Right after a push the checks may not have been created yet.
+          const settled = pr.build !== 'none' || Date.now() - Date.parse(pr.updated) > CACHE_MS;
+          if (pr.build !== 'pending' && settled) {
             sessionStorage.setItem(key, JSON.stringify({ build: pr.build, time: Date.now() }));
           }
         } catch (error) {

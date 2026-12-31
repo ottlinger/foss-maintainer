@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import { Dialog } from '../vendor/bootstrap/bootstrap.bundle.min.js';
+import { isFresh, readCache, writeCache } from './cache.js';
 import { parseConfig } from './config.js';
 import { loadBuilds, loadPullRequests } from './github.js';
+import { formatDateTime } from './format.js';
 import { matches } from './search.js';
+import { COLUMNS, DEFAULT_SORT, comparePullRequests, nextSort } from './sort.js';
 
 const TOKEN_KEY = 'foss-maintainer.token';
 const COLLAPSED_KEY = 'foss-maintainer.collapsed';
@@ -44,14 +47,18 @@ function buildBadge({ build, url, number }) {
   }, label);
 }
 
-function row(pr, cells) {
+const buildCells = new WeakMap(); // pull request -> table cell of its build
+
+function row(pr) {
   const build = el('td', { class: 'pr-state', 'data-cell': 'Build' }, buildBadge(pr));
-  cells.set(pr, build);
+  buildCells.set(pr, build);
   const title = el('td', {},
     el('a', { href: pr.url, target: '_blank', rel: 'noopener' }, `#${pr.number} ${pr.title}`),
     ...(pr.draft ? [' ', badge(['theme-secondary', 'Draft'])] : []),
-    el('div', { class: 'pr-meta' }, `${pr.author} · updated ${new Date(pr.updated).toLocaleDateString()}`));
-  return el('tr', {}, title, build, el('td', { class: 'pr-state', 'data-cell': 'Review' }, badge(REVIEW[pr.review])));
+    el('div', { class: 'pr-meta' }, pr.author));
+  const updated = el('td', { class: 'pr-date', 'data-cell': 'Updated' },
+    el('time', { datetime: pr.updated }, formatDateTime(pr.updated)));
+  return el('tr', {}, title, updated, build, el('td', { class: 'pr-state', 'data-cell': 'Review' }, badge(REVIEW[pr.review])));
 }
 
 /** Remembers collapsed repositories across refreshes and visits. */
@@ -71,27 +78,69 @@ const collapsed = {
   },
 };
 
-/** Builds a collapsible repository and registers it in group.sections for the search. */
-function repoSection(group, { repo, prs }, cells) {
-  const key = `${group.id}/${repo}`.toLowerCase();
-  const summaryRow = el('summary', { class: 'repo-summary' },
-    el('h2', { class: 'repo-heading' },
-      el('a', { href: `https://github.com/${repo}/pulls`, target: '_blank', rel: 'noopener' }, repo),
-      ' ', badge(['theme-secondary', String(prs.length)])));
-  const rows = prs.map((pr) => ({ node: row(pr, cells), text: `${repo} #${pr.number} ${pr.title}` }));
-  const head = el('thead', {}, el('tr', {},
-    ...['Pull request', 'Build', 'Review'].map((label) => el('th', { scope: 'col' }, label))));
-  const content = prs.length === 0
-    ? el('p', { class: 'pr-meta' }, 'No open pull requests found.')
-    : el('div', { class: 'table-card table-responsive' },
-      el('table', { class: 'table table-hover sm:table-stacked' }, head, el('tbody', {}, ...rows.map(({ node }) => node))));
-  const node = el('details', { class: 'repo' }, summaryRow, content);
-  summaryRow.addEventListener('click', (event) => {
-    // The click toggles afterwards. During a search everything is unfolded, so do not remember that.
-    if (!event.target.closest('a') && !group.search.value.trim()) collapsed.save(key, node.open);
+/** Builds the table of a repository. Its sort order is kept in group.sorts across refreshes. */
+function prTable(group, key, rows) {
+  const body = el('tbody');
+  const headers = Object.entries(COLUMNS).map(([column, { label }]) => {
+    const arrow = el('span', { class: 'sort-arrow', 'aria-hidden': 'true' });
+    const button = el('button', { type: 'button', class: 'sort-button' }, label, ' ', arrow);
+    button.addEventListener('click', () => {
+      group.sorts.set(key, nextSort(group.sorts.get(key) ?? DEFAULT_SORT, column));
+      sort();
+    });
+    return { column, arrow, node: el('th', { scope: 'col' }, button) };
   });
-  group.sections.push({ node, key, repo, rows });
-  return node;
+  const sort = () => {
+    const order = group.sorts.get(key) ?? DEFAULT_SORT;
+    rows.sort((a, b) => comparePullRequests(order, a.pr, b.pr));
+    body.append(...rows.map(({ node }) => node));
+    for (const { column, arrow, node } of headers) {
+      const active = column === order.column;
+      arrow.textContent = active ? (order.descending ? '▼' : '▲') : '↕';
+      if (active) node.setAttribute('aria-sort', order.descending ? 'descending' : 'ascending');
+      else node.removeAttribute('aria-sort');
+    }
+  };
+  sort();
+  const head = el('thead', {}, el('tr', {}, ...headers.map(({ node }) => node)));
+  const node = el('div', { class: 'table-card table-responsive' },
+    el('table', { class: 'table table-hover sm:table-stacked pr-table' }, head, body));
+  return { node, sort };
+}
+
+/** Builds the section of a repository: collapsible with pull requests, greyed out without. */
+function repoSection(group, entry) {
+  const { repo, prs, loaded } = entry;
+  const key = `${group.id}/${repo}`.toLowerCase();
+  const heading = el('h2', { class: 'repo-heading' },
+    el('a', { href: `https://github.com/${repo}/pulls`, target: '_blank', rel: 'noopener' }, repo),
+    ' ', badge(['theme-secondary', String(prs.length)]));
+  const rows = prs.map((pr) => ({ pr, node: row(pr), text: `${repo} #${pr.number} ${pr.title}` }));
+  const section = { key, entry, rows, notices: el('div') };
+
+  if (prs.length > 0) {
+    const table = prTable(group, key, rows);
+    const summaryRow = el('summary', { class: 'repo-summary' }, heading);
+    section.sort = table.sort;
+    section.details = el('details', {}, summaryRow, table.node);
+    summaryRow.addEventListener('click', (event) => {
+      // The click toggles afterwards. During a search everything is unfolded, so do not remember that.
+      if (!event.target.closest('a') && !group.search.value.trim()) collapsed.save(key, section.details.open);
+    });
+  }
+  const button = el('button', {
+    type: 'button', class: 'btn-outline btn-sm theme-secondary', 'aria-label': `Refresh ${repo}`,
+  }, 'Refresh');
+  button.addEventListener('click', () => refreshRepo(group, section));
+  section.button = button;
+  section.node = el('section', { class: `repo${prs.length === 0 ? ' repo-empty' : ''}` },
+    section.details ?? el('div', { class: 'repo-summary' }, heading, el('span', { class: 'pr-meta' }, ' No open pull requests')),
+    el('div', { class: 'repo-actions' },
+      el('time', { class: 'pr-meta repo-loaded', title: 'Last loaded', datetime: new Date(loaded).toISOString() },
+        formatDateTime(loaded)),
+      button),
+    section.notices);
+  return section;
 }
 
 /** Shows only what matches the search of the tab, unfolded; without a search shows everything. */
@@ -99,14 +148,14 @@ function applySearch(group) {
   const query = group.search.value.trim();
   const closed = collapsed.read();
   let hits = 0;
-  for (const { node, key, repo, rows } of group.sections) {
+  for (const { node, details, key, entry: { repo }, rows } of group.sections) {
     let visible = 0;
     for (const { node: tr, text } of rows) {
       tr.hidden = !matches(query, text);
       if (!tr.hidden) visible++;
     }
     node.hidden = visible === 0 && !matches(query, repo);
-    node.open = query ? true : !closed.has(key);
+    if (details) details.open = query ? true : !closed.has(key);
     hits += visible;
   }
   const found = group.sections.some(({ node }) => !node.hidden);
@@ -119,7 +168,7 @@ function jumpToFirstHit(group) {
   const section = group.sections.find(({ node }) => !node.hidden);
   if (!section) return;
   const hit = section.rows.find(({ node }) => !node.hidden);
-  section.node.open = true;
+  if (section.details) section.details.open = true;
   const link = (hit?.node ?? section.node).querySelector('a');
   link.focus({ preventScroll: true });
   link.scrollIntoView({ block: 'center' });
@@ -145,42 +194,109 @@ function summary(prs) {
     + `${count('review', 'approved')} approved`;
 }
 
+const save = (group) => writeCache(localStorage, group, group.data);
+
+function updateSummary(group) {
+  const prs = group.data.repos.flatMap((entry) => entry.prs);
+  group.counter.textContent = prs.length;
+  group.info.textContent = summary(prs);
+}
+
+/** Shows group.data. */
+function renderGroup(group) {
+  const { repos, warnings } = group.data;
+  group.sections = repos.map((entry) => repoSection(group, entry));
+  group.notices = el('div', {}, ...warnings.map((text) => alertBox('theme-warning', text)));
+  group.info = el('p', { class: 'pr-meta' });
+  group.body.replaceChildren(group.notices, group.info, ...group.sections.map(({ node }) => node),
+    ...(repos.length === 0 ? [el('p', {}, 'No open pull requests found.')] : []));
+  updateSummary(group);
+  applySearch(group);
+}
+
+/** Loads the missing builds of the given sections and reports problems in notices. */
+async function completeBuilds(group, sections, notices, isStale) {
+  const error = await loadBuilds(sections.flatMap(({ entry }) => entry.prs), (pr) => {
+    if (isStale()) return;
+    buildCells.get(pr).replaceChildren(buildBadge(pr));
+    updateSummary(group);
+  }, isStale);
+  if (isStale()) return;
+  // Only now, so that rows do not move around while builds are still coming in.
+  sections.forEach(({ sort }) => sort?.());
+  save(group);
+  if (error) {
+    notices.append(alertBox('theme-warning',
+      `Some builds could not be loaded and are shown as "Unknown". ${error.message} `
+      + 'With a GitHub token all builds are available.'));
+  }
+}
+
+/** Shows a tab, from the cache if that is recent enough and no refresh was asked for. */
 async function loadGroup(group) {
   const run = Symbol(group.id);
   group.run = run; // a newer run makes this one stale
   const isStale = () => group.run !== run;
-  group.sections = [];
-  group.hits.textContent = '';
-  group.body.replaceChildren(el('p', {}, spinner('Loading'), ' Loading pull requests…'));
-  group.counter.textContent = '…';
-  try {
-    const { prs, warnings } = await loadPullRequests(group.targets, getToken());
-    if (isStale()) return;
-
-    const cells = new Map();
-    const notices = el('div', {}, ...warnings.map((text) => alertBox('theme-warning', text)));
-    const info = el('p', { class: 'pr-meta' }, summary(prs));
-    const repos = groupByRepo(group.targets, prs);
-    group.counter.textContent = prs.length;
-    group.body.replaceChildren(notices, info,
-      ...repos.map((entry) => repoSection(group, entry, cells)),
-      ...(repos.length === 0 ? [el('p', {}, 'No open pull requests found.')] : []));
-    applySearch(group);
-
-    const error = await loadBuilds(prs, (pr) => {
+  const cached = readCache(localStorage, group);
+  let problem = null;
+  if (cached && isFresh(cached) && !group.force) {
+    group.data = cached;
+  } else {
+    group.body.replaceChildren(el('p', {}, spinner('Loading'), ' Loading pull requests…'));
+    group.counter.textContent = '…';
+    try {
+      const { prs, warnings } = await loadPullRequests(group.targets, getToken());
       if (isStale()) return;
-      cells.get(pr).replaceChildren(buildBadge(pr));
-      info.textContent = summary(prs);
-    }, isStale);
-    if (error && !isStale()) {
-      notices.append(alertBox('theme-warning',
-        `Some builds could not be loaded and are shown as "Unknown". ${error.message} `
-        + 'With a GitHub token all builds are available.'));
+      const loaded = Date.now();
+      group.data = { loaded, warnings, repos: groupByRepo(group.targets, prs).map((entry) => ({ ...entry, loaded })) };
+      group.force = false;
+      save(group);
+    } catch (error) {
+      if (isStale()) return;
+      if (!cached) {
+        group.counter.textContent = '!';
+        group.body.replaceChildren(alertBox('theme-danger', error.message));
+        return;
+      }
+      group.data = cached;
+      problem = `${error.message} Showing the data of ${formatDateTime(cached.loaded)}.`;
     }
+  }
+  renderGroup(group);
+  if (problem) group.notices.append(alertBox('theme-danger', problem));
+  await completeBuilds(group, group.sections, group.notices, isStale);
+}
+
+/** Loads a single repository again and replaces only its section. */
+async function refreshRepo(group, section) {
+  const { run } = group;
+  const { entry } = section;
+  const isStale = () => group.run !== run;
+  section.button.disabled = true;
+  section.button.replaceChildren(spinner('Loading'));
+  section.notices.replaceChildren();
+  try {
+    const [owner, repo] = entry.repo.split('/');
+    const { prs, warnings } = await loadPullRequests([{ owner, repo }], getToken());
+    if (isStale()) return;
+    // The old pull requests are gone, so do not spend requests on their builds.
+    entry.prs.forEach((pr) => { if (pr.build === 'loading') pr.build = 'unknown'; });
+    const fresh = repoSection(group, { repo: entry.repo, prs, loaded: Date.now() });
+    group.data.repos[group.data.repos.indexOf(entry)] = fresh.entry;
+    group.sections[group.sections.indexOf(section)] = fresh;
+    const hadFocus = section.node.contains(document.activeElement) || document.activeElement === document.body;
+    section.node.replaceWith(fresh.node);
+    if (hadFocus) fresh.button.focus({ preventScroll: true });
+    fresh.notices.append(...warnings.map((text) => alertBox('theme-warning', text)));
+    updateSummary(group);
+    applySearch(group);
+    save(group);
+    await completeBuilds(group, [fresh], fresh.notices, isStale);
   } catch (error) {
     if (isStale()) return;
-    group.counter.textContent = '!';
-    group.body.replaceChildren(alertBox('theme-danger', error.message));
+    section.button.disabled = false;
+    section.button.replaceChildren('Refresh');
+    section.notices.replaceChildren(alertBox('theme-danger', error.message));
   }
 }
 
@@ -196,6 +312,7 @@ function createTabs(groups) {
       class: `tab-pane${active}`, id: `pane-${i}`, role: 'tabpanel', 'aria-labelledby': `tab-${i}`, tabindex: '0',
     });
     group.sections = [];
+    group.sorts = new Map();
     group.search = el('input', {
       type: 'search', class: 'form-control', autocomplete: 'off', spellcheck: 'false',
       placeholder: 'Find repository or pull request, Enter jumps to the first match',
@@ -215,9 +332,11 @@ function createTabs(groups) {
   });
 }
 
-function reload(groups) {
+/** Drops what is shown; the active tab loads now, the others when they are opened. */
+function reload(groups, force) {
   for (const group of groups) {
     group.run = null;
+    group.force = force;
     group.counter.textContent = '–';
     group.sections = [];
     group.hits.textContent = '';
@@ -237,7 +356,7 @@ function setUpToken(groups) {
     $('token-input').value = '';
     showState();
     Dialog.getOrCreateInstance($('token-dialog')).hide();
-    reload(groups);
+    reload(groups, true);
   };
   $('token-form').addEventListener('submit', (event) => {
     event.preventDefault();
@@ -254,10 +373,10 @@ try {
   const groups = parseConfig(await response.text());
   createTabs(groups);
   setUpToken(groups);
-  $('refresh').addEventListener('click', () => reload(groups));
+  $('refresh').addEventListener('click', () => reload(groups, true));
   $('refresh').disabled = false;
   $('token-button').disabled = false;
-  reload(groups);
+  reload(groups, false);
 } catch (error) {
   $('panes').replaceChildren(alertBox('theme-danger config-error', `config.toml could not be loaded: ${error.message}`));
 }
