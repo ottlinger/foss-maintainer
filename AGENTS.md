@@ -31,9 +31,11 @@ See [README.md](README.md) for configuration, deployment and local start.
 
 - `js/config.js` parses `config.toml`, `js/github.js` talks to the GitHub API, `js/search.js` matches
   search terms, `js/sort.js` orders pull requests, `js/format.js` formats dates, `js/cache.js` keeps loaded data in
-  the browser, `js/theme.js` switches the colours, `js/app.js` renders the page.
+  the browser, `js/theme.js` switches the colours, `js/help.js` shows the README, `js/app.js` renders the page.
 - Show dates as `2026-12-31 23:31`: use `formatDateTime()`, not the locale functions of the browser.
 - Do not edit files in `vendor/`; they are copies of released libraries. To update them change the version in
   `package.json`, then run `npm install --ignore-scripts && npm run vendor`.
-- Insert data from GitHub as text (see `el()` in `js/app.js`), never as HTML.
+- Insert data from GitHub as text (see `el()` in `js/app.js`), never as HTML. Only the Markdown files of
+  this project are rendered as HTML, in `js/help.js`.
+- Markdown files that the README links to must also be mounted in `docker-compose.yml`.
 - Do not use the `status:` qualifier of the GitHub search; it does not match the actual build state.

@@ -9,7 +9,7 @@ updates:
     directory: /
     schedule:
       interval: weekly
-  # Bootstrap, Bootstrap Icons and smol-toml. Run "npm run vendor" on these pull requests, see README.md.
+  # Bootstrap, Bootstrap Icons, marked and smol-toml. Run "npm run vendor" on these pull requests, see README.md.
   - package-ecosystem: npm
     directory: /
     schedule:

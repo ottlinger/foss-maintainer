@@ -6,6 +6,7 @@ import { MAX_AGE_MS, isFresh, readCache, writeCache } from '../js/cache.js';
 import { parseConfig, parseTarget } from '../js/config.js';
 import { buildFromChecks, buildFromRollup, buildQueries, reviewFromGraphql } from '../js/github.js';
 import { formatDateTime } from '../js/format.js';
+import { localMarkdown } from '../js/help.js';
 import { matches } from '../js/search.js';
 import { DEFAULT_SORT, comparePullRequests, nextSort } from '../js/sort.js';
 
@@ -118,4 +119,13 @@ test('cache expires and a full storage is not an error', () => {
   assert.ok(!isFresh({ loaded: 1000 }, 1000 + MAX_AGE_MS));
   const full = { setItem() { throw new Error('quota'); } };
   writeCache(full, { id: 'a', targets: [] }, { loaded: 1, warnings: [], repos: [] });
+});
+
+test('help keeps only links to Markdown files of the site', () => {
+  const base = 'https://example.org/app/index.html';
+  assert.equal(localMarkdown('CHANGELOG.md', base), 'CHANGELOG.md');
+  assert.equal(localMarkdown('./CHANGELOG.md#top', base), 'CHANGELOG.md');
+  for (const href of ['config.toml', '../other.md', '/README.md', 'https://evil.example/README.md', '#x', 'a/b.md']) {
+    assert.equal(localMarkdown(href, base), null, href);
+  }
 });

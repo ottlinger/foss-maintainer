@@ -9,11 +9,11 @@ Click a column header to sort the pull requests of that repository, click again 
 Repositories without open pull requests are greyed out.
 The buttons at the top switch between light, dark and automatic colours; the browser remembers the choice.
 
-Loaded data is kept in the browser for 15 minutes, so opening the page again does not cost requests. *Refresh* at the top
+Loaded data is kept in the browser for 15 minutes, so opening the page again does not cost requests. *Refresh all* at the top
 loads everything again, the arrow next to a repository only that one; the time next to it tells when it was loaded.
 The data is read live from the GitHub API in the browser. There is no build step and no backend.
 
-See [CHANGELOG.md](CHANGELOG.md) for what has changed.
+See [CHANGELOG.md](CHANGELOG.md) for what has changed. The *Help* tab of the page shows this file.
 
 ## Configuration
 
@@ -63,8 +63,8 @@ Dependabot checks the GitHub Actions, the Docker image and the bundled libraries
 
 ### Updating the bundled libraries
 
-[Bootstrap](https://getbootstrap.com) (MIT), [Bootstrap Icons](https://icons.getbootstrap.com) (MIT) and
-[smol-toml](https://github.com/squirrelchat/smol-toml) (BSD-3-Clause)
+[Bootstrap](https://getbootstrap.com) (MIT), [Bootstrap Icons](https://icons.getbootstrap.com) (MIT),
+[marked](https://marked.js.org) (MIT) and [smol-toml](https://github.com/squirrelchat/smol-toml) (BSD-3-Clause)
 are listed in `package.json` and copied to `vendor/`, which is what the page uses. A Dependabot pull request only changes
 `package.json` and `package-lock.json`, so its `vendor` check stays red until the copies are updated on its branch:
 

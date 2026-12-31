@@ -10,6 +10,7 @@
   "devDependencies": {
     "bootstrap": "6.0.0-alpha.2",
     "bootstrap-icons": "1.13.2",
+    "marked": "18.4.5",
     "smol-toml": "1.9.1"
   }
 }

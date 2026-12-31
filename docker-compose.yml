@@ -9,6 +9,8 @@ services:
     volumes:
       - ./index.html:/usr/local/apache2/htdocs/index.html:ro
       - ./config.toml:/usr/local/apache2/htdocs/config.toml:ro
+      - ./README.md:/usr/local/apache2/htdocs/README.md:ro
+      - ./CHANGELOG.md:/usr/local/apache2/htdocs/CHANGELOG.md:ro
       - ./css:/usr/local/apache2/htdocs/css:ro
       - ./js:/usr/local/apache2/htdocs/js:ro
       - ./vendor:/usr/local/apache2/htdocs/vendor:ro

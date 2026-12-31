@@ -4,6 +4,7 @@ import { isFresh, readCache, writeCache } from './cache.js';
 import { parseConfig } from './config.js';
 import { loadBuilds, loadPullRequests } from './github.js';
 import { formatDateTime } from './format.js';
+import { showHelp } from './help.js';
 import { matches } from './search.js';
 import { COLUMNS, DEFAULT_SORT, comparePullRequests, nextSort } from './sort.js';
 
@@ -142,7 +143,8 @@ function repoSection(group, entry) {
     });
   }
   section.node = el('section', { class: `repo${prs.length === 0 ? ' repo-empty' : ''}` },
-    section.details ?? el('div', { class: 'repo-summary' }, ...header, el('span', { class: 'pr-meta' }, ' · No open pull requests')),
+    section.details ?? el('div', { class: 'repo-summary' },
+      el('span', { class: 'icon icon-done', 'aria-hidden': 'true' }), ...header, el('span', { class: 'pr-meta' }, ' · No open pull requests')),
     section.notices);
   return section;
 }
@@ -336,6 +338,28 @@ function createTabs(groups) {
   });
 }
 
+/** The last tab. It also works if config.toml is broken, as it explains the configuration. */
+function createHelpTab() {
+  const tab = el('button', {
+    class: 'nav-link', id: 'tab-help', type: 'button', role: 'tab', 'data-bs-toggle': 'tab',
+    'data-bs-target': '#pane-help', 'aria-controls': 'pane-help', 'aria-selected': 'false',
+  }, 'Help');
+  const pane = el('div', {
+    class: 'tab-pane', id: 'pane-help', role: 'tabpanel', 'aria-labelledby': 'tab-help', tabindex: '0',
+  });
+  tab.addEventListener('shown.bs.tab', async () => {
+    if (pane.querySelector('.help')) return;
+    pane.replaceChildren(el('p', {}, spinner('Loading')));
+    try {
+      await showHelp(pane);
+    } catch (error) {
+      pane.replaceChildren(alertBox('theme-danger', error.message));
+    }
+  });
+  $('tabs').append(el('li', { class: 'nav-item', role: 'presentation' }, tab));
+  $('panes').append(pane);
+}
+
 /** Drops what is shown; the active tab loads now, the others when they are opened. */
 function reload(groups, force) {
   for (const group of groups) {
@@ -382,5 +406,6 @@ try {
   $('token-button').disabled = false;
   reload(groups, false);
 } catch (error) {
-  $('panes').replaceChildren(alertBox('theme-danger config-error', `config.toml could not be loaded: ${error.message}`));
+  $('tabs').before(alertBox('theme-danger config-error', `config.toml could not be loaded: ${error.message}`));
 }
+createHelpTab();
