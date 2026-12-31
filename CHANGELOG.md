@@ -17,11 +17,12 @@ There are no versioned releases: every push to `main` that passes the tests is p
 - Sortable columns (pull request, last update, build, review) for each repository.
 - Dates in ISO format with time, for example `2026-12-31 23:31`.
 - Refresh icon next to the name of each repository, which loads only that repository again.
-- Loaded data is kept in the browser for 15 minutes and shown if GitHub cannot be reached.
+- Loaded data is kept in the browser for 5 minutes and shown if GitHub cannot be reached.
 - Repositories without open pull requests are greyed out, marked with a tick and cannot be unfolded.
 - Icons from Bootstrap Icons for the build state instead of text; the tooltip names the state.
 - Switch between light, dark and automatic colours, remembered by the browser.
 - Help tab, set apart on the right with its own icon, that shows the README and, from there, this changelog.
+- All public repositories of configured profiles and organisations are listed, not only those with open pull requests.
 - Docker Compose setup for local development on port 8888.
 - Unit tests, run by GitHub Actions.
 - Weekly Dependabot updates for GitHub Actions, the Docker image, Bootstrap, Bootstrap Icons, marked and smol-toml, with a check that `vendor/`

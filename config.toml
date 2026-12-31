@@ -5,7 +5,9 @@
 #   name    = label of the tab (optional, defaults to <id>)
 #   servers = one GitHub URL or a list of them:
 #             https://github.com/<owner>/<repo>  a single repository
-#             https://github.com/<owner>         all public repositories of a profile/organisation
+#             https://github.com/<user>          all public repositories of a profile
+#             https://github.com/<organisation>  all public repositories of an organisation
+#             The kinds can be mixed in one list.
 
 [servers.asf]
 name = "Work at the ASF"

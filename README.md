@@ -13,7 +13,7 @@ Click a column header to sort the pull requests of that repository, click again 
 Repositories without open pull requests are greyed out.
 The buttons at the top switch between light, dark and automatic colours; the browser remembers the choice.
 
-Loaded data is kept in the browser for 15 minutes, so opening the page again does not cost requests. *Refresh all* at the top
+Loaded data is kept in the browser for 5 minutes, so opening the page again does not cost requests. *Refresh all* at the top
 loads everything again, the arrow next to a repository only that one; the time next to it tells when it was loaded.
 The data is read live from the GitHub API in the browser. There is no build step and no backend.
 
@@ -33,11 +33,24 @@ servers = ["https://github.com/apache/creadur-rat", "https://github.com/apache/c
 [servers.profile]
 name = "My GH profile"
 servers = "https://github.com/ottlinger/"
+
+[servers.voteeasy]
+name = "VoteEasy"
+servers = "https://github.com/voteeasy/"
 ```
 
-A URL with a repository selects that repository, a URL with only an owner selects all public
-repositories of that profile or organisation. For profiles only repositories with open pull requests are listed.
-URLs must be quoted, otherwise the file is not valid TOML.
+`servers` takes one URL or a list, in which the kinds can be mixed:
+
+| URL | Shows |
+|---|---|
+| `https://github.com/<owner>/<repo>` | this repository |
+| `https://github.com/<user>` | all public repositories of this profile |
+| `https://github.com/<organisation>` | all public repositories of this organisation |
+
+Repositories of a profile or an organisation are sorted by name, those with open pull requests first. Those without are
+greyed out and only listed if they are not archived; of very large owners only the 100 most recently changed ones.
+
+Each `<id>` may be used only once, and URLs must be quoted. Otherwise the file is not valid TOML.
 
 ## Deployment to GitHub Pages
 
@@ -50,7 +63,7 @@ but only if the tests pass. Otherwise the last working version stays online.
 Without a token GitHub allows 60 requests per hour and IP address. Pull requests and reviews are always shown,
 but reading a build takes two requests, so only about 30 builds per hour can be loaded, newest first.
 The others are shown with a question mark. Finished builds are cached for 10 minutes, also
-when refreshing; a new push to the pull request always loads its build again.
+by *Refresh all*. The arrow next to a repository and a new push to a pull request always load them again.
 
 With a token (button at the top right) everything is loaded in a few requests. A fine-grained token with access to
 public repositories and no further permissions is meant to suffice. It is kept in the session storage of the

@@ -6,7 +6,7 @@ import { loadBuilds, loadPullRequests } from './github.js';
 import { formatDateTime } from './format.js';
 import { showHelp } from './help.js';
 import { matches } from './search.js';
-import { COLUMNS, DEFAULT_SORT, comparePullRequests, nextSort } from './sort.js';
+import { COLUMNS, DEFAULT_SORT, comparePullRequests, groupByRepo, nextSort } from './sort.js';
 
 const TOKEN_KEY = 'foss-maintainer.token';
 const COLLAPSED_KEY = 'foss-maintainer.collapsed';
@@ -180,20 +180,6 @@ function jumpToFirstHit(group) {
   link.scrollIntoView({ block: 'center' });
 }
 
-/** Configured repositories first (also without PRs), then those found through profiles. */
-function groupByRepo(targets, prs) {
-  const groups = new Map();
-  for (const { owner, repo } of targets) {
-    if (repo) groups.set(`${owner}/${repo}`.toLowerCase(), { repo: `${owner}/${repo}`, prs: [] });
-  }
-  for (const pr of [...prs].sort((a, b) => a.repo.localeCompare(b.repo) || b.updated.localeCompare(a.updated))) {
-    const key = pr.repo.toLowerCase();
-    if (!groups.has(key)) groups.set(key, { repo: pr.repo, prs: [] });
-    groups.get(key).prs.push(pr);
-  }
-  return [...groups.values()];
-}
-
 function summary(prs) {
   const count = (key, value) => prs.filter((pr) => pr[key] === value).length;
   return `${prs.length} open · ${count('build', 'success')} green · ${count('build', 'failure')} red · `
@@ -221,12 +207,12 @@ function renderGroup(group) {
 }
 
 /** Loads the missing builds of the given sections and reports problems in notices. */
-async function completeBuilds(group, sections, notices, isStale) {
+async function completeBuilds(group, sections, notices, isStale, fresh) {
   const error = await loadBuilds(sections.flatMap(({ entry }) => entry.prs), (pr) => {
     if (isStale()) return;
     buildCells.get(pr).replaceChildren(buildIcon(pr));
     updateSummary(group);
-  }, isStale);
+  }, isStale, fresh);
   if (isStale()) return;
   // Only now, so that rows do not move around while builds are still coming in.
   sections.forEach(({ sort }) => sort?.());
@@ -251,10 +237,11 @@ async function loadGroup(group) {
     group.body.replaceChildren(el('p', {}, spinner('Loading'), ' Loading pull requests…'));
     group.counter.textContent = '…';
     try {
-      const { prs, warnings } = await loadPullRequests(group.targets, getToken());
+      const { prs, repos, warnings } = await loadPullRequests(group.targets, getToken());
       if (isStale()) return;
       const loaded = Date.now();
-      group.data = { loaded, warnings, repos: groupByRepo(group.targets, prs).map((entry) => ({ ...entry, loaded })) };
+      const entries = groupByRepo(group.targets, prs, repos).map((entry) => ({ ...entry, loaded }));
+      group.data = { loaded, warnings, repos: entries };
       group.force = false;
       save(group);
     } catch (error) {
@@ -270,7 +257,7 @@ async function loadGroup(group) {
   }
   renderGroup(group);
   if (problem) group.notices.append(alertBox('theme-danger', problem));
-  await completeBuilds(group, group.sections, group.notices, isStale);
+  await completeBuilds(group, group.sections, group.notices, isStale, false);
 }
 
 /** Loads a single repository again and replaces only its section. */
@@ -297,7 +284,7 @@ async function refreshRepo(group, section) {
     updateSummary(group);
     applySearch(group);
     save(group);
-    await completeBuilds(group, [fresh], fresh.notices, isStale);
+    await completeBuilds(group, [fresh], fresh.notices, isStale, true);
   } catch (error) {
     if (isStale()) return;
     section.busy = false;

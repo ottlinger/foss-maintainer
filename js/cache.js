@@ -3,7 +3,7 @@
 // Keeps the loaded pull requests of each tab in the browser. Only public data is stored.
 
 const KEY = 'foss-maintainer.cache.v1';
-export const MAX_AGE_MS = 15 * 60 * 1000;
+export const MAX_AGE_MS = 5 * 60 * 1000;
 
 const keyOf = ({ id }) => `${KEY}.${id}`;
 

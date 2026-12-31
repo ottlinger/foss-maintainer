@@ -35,3 +35,21 @@ export function comparePullRequests({ column, descending }, a, b) {
   const result = COLUMNS[column].compare(a, b);
   return (descending ? -result : result) || byUpdated(b, a);
 }
+
+/**
+ * Groups pull requests into [{ repo, prs }]: first the configured repositories in their order,
+ * then those of configured owners, with pull requests before without.
+ */
+export function groupByRepo(targets, prs, ownerRepos) {
+  const groups = new Map(); // names are not case sensitive on GitHub
+  const add = (repo) => {
+    const key = repo.toLowerCase();
+    if (!groups.has(key)) groups.set(key, { repo, prs: [] });
+    return groups.get(key);
+  };
+  const byName = (a, b) => a.localeCompare(b);
+  targets.filter(({ repo }) => repo).forEach(({ owner, repo }) => add(`${owner}/${repo}`));
+  [...prs].sort((a, b) => byName(a.repo, b.repo) || byUpdated(b, a)).forEach((pr) => add(pr.repo).prs.push(pr));
+  [...ownerRepos].sort(byName).forEach(add);
+  return [...groups.values()];
+}

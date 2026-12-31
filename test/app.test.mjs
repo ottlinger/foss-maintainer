@@ -8,7 +8,7 @@ import { buildFromChecks, buildFromRollup, buildQueries, reviewFromGraphql } fro
 import { formatDateTime } from '../js/format.js';
 import { localMarkdown } from '../js/help.js';
 import { matches } from '../js/search.js';
-import { DEFAULT_SORT, comparePullRequests, nextSort } from '../js/sort.js';
+import { DEFAULT_SORT, comparePullRequests, groupByRepo, nextSort } from '../js/sort.js';
 
 const NO_STATUS = { state: 'pending', total_count: 0 };
 const run = (conclusion, status = 'completed') => ({ status, conclusion });
@@ -39,6 +39,7 @@ test('config errors are reported', () => {
 
 test('only GitHub owner and repository URLs are accepted', () => {
   assert.deepEqual(parseTarget('https://github.com/a/b.git'), { owner: 'a', repo: 'b' });
+  assert.deepEqual(parseTarget('https://github.com/voteeasy/'), { owner: 'voteeasy', repo: null });
   for (const bad of ['a/b', 'https://gitlab.com/a/b', 'https://github.com/', 'https://github.com/a/b/pulls', 'https://github.com/a%20b']) {
     assert.throws(() => parseTarget(bad), undefined, bad);
   }
@@ -128,4 +129,12 @@ test('help keeps only links to Markdown files of the site', () => {
   for (const href of ['config.toml', '../other.md', '/README.md', 'https://evil.example/README.md', '#x', 'a/b.md']) {
     assert.equal(localMarkdown(href, base), null, href);
   }
+});
+
+test('repositories of owners are listed after the configured ones, without pull requests last', () => {
+  const targets = [{ owner: 'x', repo: 'empty' }, { owner: 'org', repo: null }];
+  const prs = [{ repo: 'org/web', updated: '2026-01-01T00:00:00Z' }, { repo: 'org/web', updated: '2026-01-02T00:00:00Z' }];
+  const groups = groupByRepo(targets, prs, ['org/b', 'org/Web', 'org/a']);
+  assert.deepEqual(groups.map((group) => [group.repo, group.prs.length]), [['x/empty', 0], ['org/web', 2], ['org/a', 0], ['org/b', 0]]);
+  assert.equal(groups[1].prs[0].updated, '2026-01-02T00:00:00Z');
 });

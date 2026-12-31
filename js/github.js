@@ -14,6 +14,7 @@ const API = 'https://api.github.com';
 const MAX_OPERATORS = 5; // GitHub rejects searches with more AND/OR/NOT operators
 const CACHE_MS = 10 * 60 * 1000;
 const WORKERS = 4;
+const MAX_LISTED = 100; // repositories listed per owner, a single page of the API
 
 export class RateLimitError extends Error {}
 
@@ -97,9 +98,13 @@ const SEARCH = `query($q: String!, $after: String) {
   }
 }`;
 
+const moreRepos = (owner) => `${owner} has many public repositories. Besides those with open pull requests only `
+  + `the ${MAX_LISTED} most recently changed ones are listed.`;
+
 async function loadWithToken(targets, token) {
   const warnings = new Set();
   const prs = [];
+  const repos = [];
   for (const q of buildQueries(targets)) {
     let after = null;
     do {
@@ -129,13 +134,21 @@ async function loadWithToken(targets, token) {
     const login = JSON.stringify(owner);
     return repo
       ? `t${i}: repository(owner: ${login}, name: ${JSON.stringify(repo)}) { id }`
-      : `t${i}: repositoryOwner(login: ${login}) { id }`;
+      : `t${i}: repositoryOwner(login: ${login}) {
+          repositories(first: ${MAX_LISTED}, privacy: PUBLIC, isArchived: false, ownerAffiliations: OWNER,
+            orderBy: { field: PUSHED_AT, direction: DESC }) { totalCount nodes { nameWithOwner } }
+        }`;
   });
   const { data } = await graphql(token, `{ ${fields.join('\n')} }`);
   targets.forEach(({ owner, repo }, i) => {
-    if (!data[`t${i}`]) warnings.add(`${repo ? `${owner}/${repo}` : owner} was not found or is not accessible.`);
+    const found = data[`t${i}`];
+    if (!found) warnings.add(`${repo ? `${owner}/${repo}` : owner} was not found or is not accessible.`);
+    if (!found?.repositories) return;
+    const { totalCount, nodes } = found.repositories;
+    repos.push(...nodes.filter(Boolean).map(({ nameWithOwner }) => nameWithOwner));
+    if (totalCount > MAX_LISTED) warnings.add(moreRepos(owner));
   });
-  return { prs, warnings: [...warnings] };
+  return { prs, repos, warnings: [...warnings] };
 }
 
 async function searchAll(q) {
@@ -173,15 +186,31 @@ async function loadAnonymously(targets) {
       });
     }
   }
-  return { prs, warnings: [] };
+
+  // The pull requests are more important, so a failure here is only a warning.
+  const repos = [];
+  const warnings = [];
+  for (const { owner } of targets.filter(({ repo }) => !repo)) {
+    try {
+      const list = await request(`/users/${owner}/repos?type=owner&sort=pushed&per_page=${MAX_LISTED}`);
+      repos.push(...list.filter(({ archived }) => !archived).map(({ full_name }) => full_name));
+      if (list.length === MAX_LISTED) warnings.push(moreRepos(owner));
+    } catch (error) {
+      warnings.push(`Repositories of ${owner} without open pull requests are missing. ${error.message}`);
+    }
+  }
+  return { prs, repos, warnings };
 }
 
-/** Loads all open PRs. Without a token their build is "loading"; see loadBuilds(). */
+/**
+ * Loads all open PRs, and as repos the names of the public repositories of configured owners.
+ * Without a token the build of the PRs is "loading"; see loadBuilds().
+ */
 export async function loadPullRequests(targets, token) {
-  const { prs, warnings } = await (token ? loadWithToken(targets, token) : loadAnonymously(targets));
+  const { prs, repos, warnings } = await (token ? loadWithToken(targets, token) : loadAnonymously(targets));
   const unique = [...new Map(prs.map((pr) => [pr.url, pr])).values()];
   unique.sort((a, b) => b.updated.localeCompare(a.updated));
-  return { prs: unique, warnings };
+  return { prs: unique, repos, warnings };
 }
 
 async function fetchBuild({ repo, number }) {
@@ -197,9 +226,10 @@ async function fetchBuild({ repo, number }) {
 
 /**
  * Fills in the builds of anonymously loaded PRs, newest first, calling onUpdate(pr)
- * for each. Builds that cannot be read become "unknown". Returns the first error, if any.
+ * for each. Builds that cannot be read become "unknown". Finished builds are
+ * reused for a while unless fresh is set. Returns the first error, if any.
  */
-export async function loadBuilds(prs, onUpdate, isCancelled) {
+export async function loadBuilds(prs, onUpdate, isCancelled, fresh = false) {
   const queue = prs.filter(({ build }) => build === 'loading');
   let firstError = null;
   let limited = false;
@@ -208,7 +238,7 @@ export async function loadBuilds(prs, onUpdate, isCancelled) {
       if (pr.build !== 'loading') continue; // replaced by a refresh in the meantime
       const key = `build:${pr.url}@${pr.updated}`;
       const cached = JSON.parse(sessionStorage.getItem(key) ?? 'null');
-      if (cached && Date.now() - cached.time < CACHE_MS) {
+      if (!fresh && cached && Date.now() - cached.time < CACHE_MS) {
         pr.build = cached.build;
       } else if (limited) {
         pr.build = 'unknown';

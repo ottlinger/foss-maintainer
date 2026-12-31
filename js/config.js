@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { parse } from '../vendor/smol-toml/index.js';
 
-/** Turns a GitHub URL into { owner, repo }; repo is null for a whole profile. */
+/** Turns a GitHub URL into { owner, repo }; repo is null for a whole profile or organisation. */
 export function parseTarget(value) {
   let url;
   try {
