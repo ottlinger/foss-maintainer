@@ -1,0 +1,26 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+# Instructions for coding agents
+
+Static web app for GitHub Pages: plain HTML, CSS and JavaScript modules, no build step, no backend.
+See [README.md](README.md) for configuration, deployment and local start.
+
+## Credentials
+
+- **No credentials are needed** to develop, test or run this project. Do not ask for any.
+- **Never commit credentials**: no tokens, passwords or keys, neither in code, `config.toml`, tests nor
+  workflows. Everything in this repository is published.
+- The optional GitHub token is entered by the user in the browser and stays in its session storage.
+  Do not store, log or send it anywhere other than `api.github.com`.
+
+## Tests
+
+- Run `node --test` after every change and before every commit. All tests must pass.
+- The tests need neither network access nor installed packages. Keep it that way.
+- Add or adapt tests in `test/` when changing the logic in `js/config.js` or `js/github.js`.
+
+## Code
+
+- `js/config.js` parses `config.toml`, `js/github.js` talks to the GitHub API, `js/app.js` renders the page.
+- Do not edit files in `vendor/`; they are copies of released libraries.
+- Insert data from GitHub as text (see `el()` in `js/app.js`), never as HTML.
+- Do not use the `status:` qualifier of the GitHub search; it does not match the actual build state.

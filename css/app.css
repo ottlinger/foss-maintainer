@@ -1,0 +1,26 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+.repo-heading {
+  margin-block: 1.5rem 0.75rem;
+  font-size: 1.125rem;
+}
+
+.pr-meta {
+  color: var(--bs-fg-2);
+  font-size: 0.875rem;
+}
+
+.pr-state {
+  width: 11rem;
+  white-space: nowrap;
+}
+
+@media (width < 576px) {
+  .pr-state {
+    width: auto;
+  }
+}
+
+.config-error p {
+  font-family: monospace;
+  white-space: pre-wrap;
+}

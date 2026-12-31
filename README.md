@@ -1,2 +1,54 @@
 # foss-maintainer
 Helper for FOSS maintainers.
+
+A static page that lists the open pull requests of configurable GitHub repositories and profiles,
+grouped by repository, with their build (green/red/running) and review (approved/changes requested) state.
+The data is read live from the GitHub API in the browser. There is no build step and no backend.
+
+## Configuration
+
+Edit [`config.toml`](config.toml). Every `[servers.<id>]` table becomes a tab:
+
+```toml
+[servers.asf]
+name = "ASF"
+servers = ["https://github.com/apache/creadur-rat", "https://github.com/apache/creadur-whisker"]
+
+[servers.profile]
+name = "My GH profile"
+servers = "https://github.com/ottlinger/"
+```
+
+A URL with a repository selects that repository, a URL with only an owner selects all public
+repositories of that profile or organisation. For profiles only repositories with open pull requests are listed.
+URLs must be quoted, otherwise the file is not valid TOML.
+
+## Deployment to GitHub Pages
+
+In the repository settings under *Pages* choose *Deploy from a branch*, then `main` and `/ (root)`.
+
+## Rate limits and token
+
+Without a token GitHub allows 60 requests per hour and IP address. Pull requests and reviews are always shown,
+but reading a build takes two requests, so only about 30 builds per hour can be loaded, newest first.
+The others are shown as "Unknown". Finished builds are cached for 10 minutes.
+
+With a token (button at the top right) everything is loaded in a few requests. A fine-grained token with access to
+public repositories and no further permissions is meant to suffice. It is kept in the session storage of the
+browser tab and only sent to `api.github.com`. Never put a token into `config.toml`: that file is public.
+
+## Development
+
+```sh
+docker compose up -d   # then open http://localhost:8000
+node --test            # unit tests
+```
+
+Without Docker any static web server works, for example `python3 -m http.server 8000`.
+After editing `config.toml` reload the page; if the change does not show up, run `docker compose restart`.
+
+GitHub Actions runs the unit tests on every pull request and on pushes to `main`.
+Dependabot checks the GitHub Actions and the Docker image weekly. It does not cover the libraries in `vendor/`.
+
+Bundled in `vendor/`: [Bootstrap](https://getbootstrap.com) 6.0.0-alpha.2 (MIT) and
+[smol-toml](https://github.com/squirrelchat/smol-toml) 1.9.1 (BSD-3-Clause).

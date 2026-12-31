@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# Every [servers.<id>] table becomes one tab, in the order given here.
+#   name    = label of the tab (optional, defaults to <id>)
+#   servers = one GitHub URL or a list of them:
+#             https://github.com/<owner>/<repo>  a single repository
+#             https://github.com/<owner>         all public repositories of a profile/organisation
+
+[servers.asf]
+name = "ASF"
+servers = [
+  "https://github.com/apache/creadur-rat",
+  "https://github.com/apache/creadur-whisker",
+  "https://github.com/apache/creadur-tentacles",
+  "https://github.com/apache/creadur-site",
+]
+
+[servers.profile]
+name = "My GH profile"
+servers = "https://github.com/ottlinger/"

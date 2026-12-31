@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: Apache-2.0
+# Serves the app at http://localhost:8000
+services:
+  web:
+    image: httpd:2.4.72-alpine
+    ports:
+      - "127.0.0.1:8000:80"
+    # Only what the page needs, so that .git and the like are not served.
+    volumes:
+      - ./index.html:/usr/local/apache2/htdocs/index.html:ro
+      - ./config.toml:/usr/local/apache2/htdocs/config.toml:ro
+      - ./css:/usr/local/apache2/htdocs/css:ro
+      - ./js:/usr/local/apache2/htdocs/js:ro
+      - ./vendor:/usr/local/apache2/htdocs/vendor:ro
