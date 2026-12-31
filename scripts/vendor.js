@@ -27,7 +27,8 @@ await vendor('smol-toml', ['LICENSE', ...tomlFiles.map((file) => `dist/${file}`)
 // Only the icons that css/app.css uses, not all 2000.
 const icons = [
   'arrow-clockwise', 'check-circle-fill', 'check-lg', 'circle-half', 'clock-fill', 'dash-circle',
-  'life-preserver', 'moon-stars-fill', 'question-circle-fill', 'sun-fill', 'x-circle-fill',
+  'life-preserver', 'moon-stars-fill', 'person-fill',
+  'question-circle-fill', 'robot', 'sun-fill', 'x-circle-fill', 'x-lg',
 ];
 await vendor('bootstrap-icons', ['LICENSE', ...icons.map((icon) => `icons/${icon}.svg`)]);
 await vendor('marked', ['LICENSE', 'lib/marked.esm.js']);

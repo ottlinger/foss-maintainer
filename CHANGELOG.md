@@ -11,9 +11,10 @@ There are no versioned releases: every push to `main` that passes the tests is p
 - Dashboard of the open pull requests of configurable GitHub repositories and profiles, one tab per group in
   `config.toml`, with build and review state. Runs on GitHub Pages without a backend.
 - Links to the pull requests, to their checks (build badge) and to the pull request list of each repository.
+- Authors link to their GitHub profile and have a person as symbol; Dependabot and Renovate have a robot instead.
 - Optional GitHub token, kept in the browser tab, to load all builds despite the rate limit.
 - Collapsible repositories; the browser remembers which ones are collapsed.
-- Search in each tab by repository, number and title of the pull requests.
+- Search in each tab by repository, number and title of the pull requests, with a button to clear it.
 - Sortable columns (pull request, last update, build, review) for each repository.
 - Dates in ISO format with time, for example `2026-12-31 23:31`.
 - Refresh icon next to the name of each repository, which loads only that repository again.

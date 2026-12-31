@@ -31,6 +31,33 @@
   font-size: 1.125rem;
 }
 
+.search {
+  position: relative;
+}
+
+.search > input {
+  padding-inline-end: 2.75rem;
+}
+
+/* Only some browsers have this button, so all get .search-clear instead. */
+.search > input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.search-clear {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  color: var(--bs-fg-2);
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
 .search-hits {
   min-height: 1.5em;
   margin-block: 0.25rem 0.5rem;
@@ -91,6 +118,33 @@
   width: 1rem;
   height: 1rem;
   background-color: currentcolor;
+}
+
+.icon-clear {
+  --icon: url("../vendor/bootstrap-icons/x-lg.svg");
+
+  width: 1rem;
+  height: 1rem;
+  background-color: currentcolor;
+}
+
+.icon-author {
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+  background-color: currentcolor;
+}
+
+.icon-person {
+  --icon: url("../vendor/bootstrap-icons/person-fill.svg");
+}
+
+.icon-robot {
+  --icon: url("../vendor/bootstrap-icons/robot.svg");
+}
+
+.pr-meta > a {
+  color: inherit;
 }
 
 .icon-refresh {

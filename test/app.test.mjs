@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { MAX_AGE_MS, isFresh, readCache, writeCache } from '../js/cache.js';
 import { parseConfig, parseTarget } from '../js/config.js';
-import { buildFromChecks, buildFromRollup, buildQueries, reviewFromGraphql } from '../js/github.js';
+import { author, buildFromChecks, buildFromRollup, buildQueries, reviewFromGraphql } from '../js/github.js';
 import { formatDateTime } from '../js/format.js';
 import { localMarkdown } from '../js/help.js';
 import { matches } from '../js/search.js';
@@ -137,4 +137,17 @@ test('repositories of owners are listed after the configured ones, without pull 
   const groups = groupByRepo(targets, prs, ['org/b', 'org/Web', 'org/a']);
   assert.deepEqual(groups.map((group) => [group.repo, group.prs.length]), [['x/empty', 0], ['org/web', 2], ['org/a', 0], ['org/b', 0]]);
   assert.equal(groups[1].prs[0].updated, '2026-01-02T00:00:00Z');
+});
+
+test('Dependabot and Renovate are robots, everybody else is linked', () => {
+  for (const login of ['dependabot[bot]', 'dependabot', 'renovate[bot]', 'renovate', 'renovate-bot']) {
+    const result = author(login, 'https://github.com/apps/x');
+    assert.ok(result.robot, login);
+    assert.equal(result.authorUrl, null);
+    assert.ok(!result.author.includes('['));
+  }
+  const url = 'https://github.com/ottlinger';
+  assert.deepEqual(author('ottlinger', url), { author: 'ottlinger', authorUrl: url, robot: false });
+  assert.equal(author('renovated', url).robot, false);
+  assert.deepEqual(author(undefined, undefined), { author: 'ghost', authorUrl: null, robot: false });
 });

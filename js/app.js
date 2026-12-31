@@ -49,6 +49,13 @@ function buildIcon({ build, url, number }) {
   });
 }
 
+/** The author with a symbol for robot or human; humans are linked to their GitHub profile. */
+function authorLine({ author, authorUrl, robot }) {
+  const icon = el('span', { class: `icon icon-author icon-${robot ? 'robot' : 'person'}`, 'aria-hidden': 'true' });
+  const name = authorUrl ? el('a', { href: authorUrl, target: '_blank', rel: 'noopener' }, author) : author;
+  return el('div', { class: 'pr-meta' }, icon, ' ', name);
+}
+
 const buildCells = new WeakMap(); // pull request -> table cell of its build
 
 function row(pr) {
@@ -57,7 +64,7 @@ function row(pr) {
   const title = el('td', {},
     el('a', { href: pr.url, target: '_blank', rel: 'noopener' }, `#${pr.number} ${pr.title}`),
     ...(pr.draft ? [' ', badge(['theme-secondary', 'Draft'])] : []),
-    el('div', { class: 'pr-meta' }, pr.author));
+    authorLine(pr));
   const updated = el('td', { class: 'pr-date', 'data-cell': 'Updated' },
     el('time', { datetime: pr.updated }, formatDateTime(pr.updated)));
   return el('tr', {}, title, updated, build, el('td', { class: 'pr-state', 'data-cell': 'Review' }, badge(REVIEW[pr.review])));
@@ -152,6 +159,7 @@ function repoSection(group, entry) {
 /** Shows only what matches the search of the tab, unfolded; without a search shows everything. */
 function applySearch(group) {
   const query = group.search.value.trim();
+  group.clear.hidden = group.search.value === '';
   const closed = collapsed.read();
   let hits = 0;
   for (const { node, details, key, entry: { repo }, rows } of group.sections) {
@@ -313,7 +321,15 @@ function createTabs(groups) {
     });
     group.hits = el('p', { class: 'pr-meta search-hits', role: 'status' });
     group.body = el('div');
-    group.pane.append(group.search, group.hits, group.body);
+    group.clear = el('button', {
+      type: 'button', class: 'search-clear', title: 'Clear search', 'aria-label': 'Clear search', hidden: '',
+    }, el('span', { class: 'icon icon-clear', 'aria-hidden': 'true' }));
+    group.clear.addEventListener('click', () => {
+      group.search.value = '';
+      applySearch(group);
+      group.search.focus();
+    });
+    group.pane.append(el('div', { class: 'search' }, group.search, group.clear), group.hits, group.body);
     group.search.addEventListener('input', () => applySearch(group));
     group.search.addEventListener('keydown', (event) => {
       if (event.key === 'Enter' && !event.isComposing) jumpToFirstHit(group);

@@ -54,6 +54,15 @@ export function reviewFromGraphql(decision, reviews) {
   return states.includes('APPROVED') ? 'approved' : 'none';
 }
 
+/**
+ * Author fields of a PR. Dependabot and Renovate are robots without a profile link; REST calls
+ * them "dependabot[bot]", GraphQL "dependabot". Deleted accounts have no login.
+ */
+export function author(login = 'ghost', url = null) {
+  const robot = /^(dependabot|renovate)(-preview|-bot)?(\[bot\])?$/i.test(login);
+  return { author: robot ? login.replace('[bot]', '') : login, authorUrl: robot ? null : url, robot };
+}
+
 async function request(path, { token, body } = {}) {
   const headers = { Accept: 'application/vnd.github+json' };
   if (token) headers.Authorization = `Bearer ${token}`;
@@ -89,7 +98,7 @@ const SEARCH = `query($q: String!, $after: String) {
   search(type: ISSUE_ADVANCED, query: $q, first: 50, after: $after) {
     pageInfo { hasNextPage endCursor }
     nodes { ... on PullRequest {
-      number title url isDraft updatedAt author { login }
+      number title url isDraft updatedAt author { login url }
       repository { nameWithOwner }
       reviewDecision
       latestOpinionatedReviews(first: 50) { nodes { state } }
@@ -118,7 +127,7 @@ async function loadWithToken(targets, token) {
           title: node.title,
           url: node.url,
           draft: node.isDraft,
-          author: node.author?.login ?? 'ghost',
+          ...author(node.author?.login, node.author?.url),
           updated: node.updatedAt,
           review: reviewFromGraphql(node.reviewDecision, node.latestOpinionatedReviews?.nodes ?? []),
           build: buildFromRollup(node.commits.nodes[0]?.commit.statusCheckRollup?.state),
@@ -179,7 +188,7 @@ async function loadAnonymously(targets) {
         title: item.title,
         url,
         draft: Boolean(item.draft),
-        author: item.user?.login ?? 'ghost',
+        ...author(item.user?.login, item.user?.html_url),
         updated: item.updated_at,
         review: changes.has(url) ? 'changes' : approved.has(url) ? 'approved' : 'none',
         build: 'loading',
