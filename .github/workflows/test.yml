@@ -53,7 +53,7 @@ jobs:
       - name: Collect the files of the site
         run: |
           mkdir _site
-          cp -r index.html config.toml README.md CHANGELOG.md css js vendor _site/
+          cp -r index.html config.toml README.md CHANGELOG.md css js media vendor _site/
       - uses: actions/upload-pages-artifact@v5
 
   # Needs the source "GitHub Actions" in the Pages settings of the repository.

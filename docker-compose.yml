@@ -13,4 +13,5 @@ services:
       - ./CHANGELOG.md:/usr/local/apache2/htdocs/CHANGELOG.md:ro
       - ./css:/usr/local/apache2/htdocs/css:ro
       - ./js:/usr/local/apache2/htdocs/js:ro
+      - ./media:/usr/local/apache2/htdocs/media:ro
       - ./vendor:/usr/local/apache2/htdocs/vendor:ro

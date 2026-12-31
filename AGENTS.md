@@ -33,6 +33,8 @@ See [README.md](README.md) for configuration, deployment and local start.
   search terms, `js/sort.js` orders pull requests, `js/format.js` formats dates, `js/cache.js` keeps loaded data in
   the browser, `js/theme.js` switches the colours, `js/help.js` shows the README, `js/app.js` renders the page.
 - Show dates as `2026-12-31 23:31`: use `formatDateTime()`, not the locale functions of the browser.
+- `media/logo.svg` and its simpler version for small sizes, `media/favicon.svg`, are the sources of the images in
+  `media/`. Render the others again when changing them.
 - Do not edit files in `vendor/`; they are copies of released libraries. To update them change the version in
   `package.json`, then run `npm install --ignore-scripts && npm run vendor`.
 - Insert data from GitHub as text (see `el()` in `js/app.js`), never as HTML. Only the Markdown files of

@@ -1,4 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+.app-title {
+  font-size: 1.75rem;
+}
+
 .repo {
   margin-block: 1.5rem;
 }
