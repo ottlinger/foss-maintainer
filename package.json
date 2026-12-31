@@ -1,0 +1,14 @@
+{
+  "name": "foss-maintainer",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "vendor": "node scripts/vendor.js"
+  },
+  "devDependencies": {
+    "bootstrap": "6.0.0-alpha.2",
+    "smol-toml": "1.9.1"
+  }
+}

@@ -21,6 +21,7 @@ See [README.md](README.md) for configuration, deployment and local start.
 ## Code
 
 - `js/config.js` parses `config.toml`, `js/github.js` talks to the GitHub API, `js/app.js` renders the page.
-- Do not edit files in `vendor/`; they are copies of released libraries.
+- Do not edit files in `vendor/`; they are copies of released libraries. To update them change the version in
+  `package.json`, then run `npm install --ignore-scripts && npm run vendor`.
 - Insert data from GitHub as text (see `el()` in `js/app.js`), never as HTML.
 - Do not use the `status:` qualifier of the GitHub search; it does not match the actual build state.

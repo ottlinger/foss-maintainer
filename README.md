@@ -48,7 +48,17 @@ Without Docker any static web server works, for example `python3 -m http.server 
 After editing `config.toml` reload the page; if the change does not show up, run `docker compose restart`.
 
 GitHub Actions runs the unit tests on every pull request and on pushes to `main`.
-Dependabot checks the GitHub Actions and the Docker image weekly. It does not cover the libraries in `vendor/`.
+Dependabot checks the GitHub Actions, the Docker image and the bundled libraries weekly.
 
-Bundled in `vendor/`: [Bootstrap](https://getbootstrap.com) 6.0.0-alpha.2 (MIT) and
-[smol-toml](https://github.com/squirrelchat/smol-toml) 1.9.1 (BSD-3-Clause).
+### Updating the bundled libraries
+
+[Bootstrap](https://getbootstrap.com) (MIT) and [smol-toml](https://github.com/squirrelchat/smol-toml) (BSD-3-Clause)
+are listed in `package.json` and copied to `vendor/`, which is what the page uses. A Dependabot pull request only changes
+`package.json` and `package-lock.json`, so its `vendor` check stays red until the copies are updated on its branch:
+
+```sh
+gh pr checkout <number>
+npm ci --ignore-scripts && npm run vendor
+```
+
+Look at the page, then commit `vendor/` and push.
