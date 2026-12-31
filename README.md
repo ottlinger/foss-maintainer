@@ -20,6 +20,8 @@ The data is read live from the GitHub API in the browser. There is no build step
 
 See [CHANGELOG.md](CHANGELOG.md) for what has changed.
 
+The current version of this app can be seen via [GitHub Pages](https://ottlinger.github.io/foss-maintainer).
+
 ## Configuration
 
 Edit [`config.toml`](config.toml). Every `[servers.<id>]` table becomes a tab:
