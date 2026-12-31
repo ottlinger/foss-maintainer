@@ -43,21 +43,9 @@ jobs:
             exit 1
           fi
 
-  # Needs the source "GitHub Actions" in the Pages settings of the repository.
-  deploy:
-    needs: [test, vendor]
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+  site:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    concurrency:
-      group: pages
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
         with:
@@ -67,5 +55,22 @@ jobs:
           mkdir _site
           cp -r index.html config.toml README.md CHANGELOG.md css js vendor _site/
       - uses: actions/upload-pages-artifact@v5
+
+  # Needs the source "GitHub Actions" in the Pages settings of the repository.
+  # A job of its own, because an artifact may not be found right after its upload.
+  deploy:
+    needs: [test, vendor, site]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v5

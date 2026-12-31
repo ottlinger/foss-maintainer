@@ -38,5 +38,5 @@ See [README.md](README.md) for configuration, deployment and local start.
 - Insert data from GitHub as text (see `el()` in `js/app.js`), never as HTML. Only the Markdown files of
   this project are rendered as HTML, in `js/help.js`.
 - Markdown files that the README links to and new top-level files that the page needs must be added to
-  `docker-compose.yml` and to the `deploy` job in `.github/workflows/test.yml`.
+  `docker-compose.yml` and to the `site` job in `.github/workflows/test.yml`.
 - Do not use the `status:` qualifier of the GitHub search; it does not match the actual build state.
