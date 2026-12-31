@@ -13,7 +13,7 @@ Loaded data is kept in the browser for 15 minutes, so opening the page again doe
 loads everything again, the arrow next to a repository only that one; the time next to it tells when it was loaded.
 The data is read live from the GitHub API in the browser. There is no build step and no backend.
 
-See [CHANGELOG.md](CHANGELOG.md) for what has changed. The *Help* tab of the page shows this file.
+See [CHANGELOG.md](CHANGELOG.md) for what has changed.
 
 ## Configuration
 
