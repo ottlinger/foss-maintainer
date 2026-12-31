@@ -19,8 +19,9 @@ There are no versioned releases: every push to `main` is published, so entries a
 - Refresh button for each repository, which loads only that repository again.
 - Loaded data is kept in the browser for 15 minutes and shown if GitHub cannot be reached.
 - Repositories without open pull requests are greyed out and cannot be unfolded.
+- Icons from Bootstrap Icons for the build state instead of text; the tooltip names the state.
 - Docker Compose setup for local development on port 8888.
 - Unit tests, run by GitHub Actions.
-- Weekly Dependabot updates for GitHub Actions, the Docker image, Bootstrap and smol-toml, with a check that `vendor/`
+- Weekly Dependabot updates for GitHub Actions, the Docker image, Bootstrap, Bootstrap Icons and smol-toml, with a check that `vendor/`
   matches `package.json`.
 - `AGENTS.md` with instructions for coding agents, and this changelog.

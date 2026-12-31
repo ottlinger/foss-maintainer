@@ -40,7 +40,7 @@ In the repository settings under *Pages* choose *Deploy from a branch*, then `ma
 
 Without a token GitHub allows 60 requests per hour and IP address. Pull requests and reviews are always shown,
 but reading a build takes two requests, so only about 30 builds per hour can be loaded, newest first.
-The others are shown as "Unknown". Finished builds are cached for 10 minutes, also
+The others are shown with a question mark. Finished builds are cached for 10 minutes, also
 when refreshing; a new push to the pull request always loads its build again.
 
 With a token (button at the top right) everything is loaded in a few requests. A fine-grained token with access to
@@ -62,7 +62,8 @@ Dependabot checks the GitHub Actions, the Docker image and the bundled libraries
 
 ### Updating the bundled libraries
 
-[Bootstrap](https://getbootstrap.com) (MIT) and [smol-toml](https://github.com/squirrelchat/smol-toml) (BSD-3-Clause)
+[Bootstrap](https://getbootstrap.com) (MIT), [Bootstrap Icons](https://icons.getbootstrap.com) (MIT) and
+[smol-toml](https://github.com/squirrelchat/smol-toml) (BSD-3-Clause)
 are listed in `package.json` and copied to `vendor/`, which is what the page uses. A Dependabot pull request only changes
 `package.json` and `package-lock.json`, so its `vendor` check stays red until the copies are updated on its branch:
 

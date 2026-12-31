@@ -23,3 +23,7 @@ const tomlFiles = (await readdir(new URL('node_modules/smol-toml/dist/', root)))
 
 await vendor('bootstrap', ['LICENSE', 'dist/css/bootstrap.min.css', 'dist/js/bootstrap.bundle.min.js']);
 await vendor('smol-toml', ['LICENSE', ...tomlFiles.map((file) => `dist/${file}`)]);
+
+// Only the icons that css/app.css uses, not all 2000.
+const icons = ['check-circle-fill', 'clock-fill', 'dash-circle', 'question-circle-fill', 'x-circle-fill'];
+await vendor('bootstrap-icons', ['LICENSE', ...icons.map((icon) => `icons/${icon}.svg`)]);

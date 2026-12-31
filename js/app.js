@@ -10,11 +10,11 @@ import { COLUMNS, DEFAULT_SORT, comparePullRequests, nextSort } from './sort.js'
 const TOKEN_KEY = 'foss-maintainer.token';
 const COLLAPSED_KEY = 'foss-maintainer.collapsed';
 const BUILD = {
-  success: ['theme-success', '✓ Green'],
-  failure: ['theme-danger', '✗ Red'],
-  pending: ['theme-warning', '● Running'],
+  success: ['theme-success', 'Build passed'],
+  failure: ['theme-danger', 'Build failed'],
+  pending: ['theme-warning', 'Build running'],
   none: ['theme-secondary', 'No build'],
-  unknown: ['theme-secondary', '? Unknown'],
+  unknown: ['theme-secondary', 'Build state unknown'],
 };
 const REVIEW = {
   approved: ['theme-success', '✓ Approved'],
@@ -37,20 +37,20 @@ const badge = ([theme, label]) => el('span', { class: `badge badge-subtle ${them
 const spinner = (label) => el('span', { class: 'spinner-border', role: 'status', 'aria-label': label });
 const alertBox = (theme, message) => el('div', { class: `alert ${theme} mb-3`, role: 'alert' }, el('p', {}, message));
 
-/** The build badge, linked to the checks page of the PR. */
-function buildBadge({ build, url, number }) {
+/** The icon for the build, linked to the checks page of the PR. The label is its tooltip. */
+function buildIcon({ build, url, number }) {
   if (build === 'loading') return spinner('Loading build');
   const [theme, label] = BUILD[build];
   return el('a', {
-    class: `badge badge-subtle ${theme}`, href: `${url}/checks`, target: '_blank', rel: 'noopener',
-    title: 'Open checks', 'aria-label': `${label}, open checks of #${number}`,
-  }, label);
+    class: `build-icon build-${build} ${theme}`, href: `${url}/checks`, target: '_blank', rel: 'noopener',
+    title: `${label} – open checks`, 'aria-label': `${label}, open checks of #${number}`,
+  });
 }
 
 const buildCells = new WeakMap(); // pull request -> table cell of its build
 
 function row(pr) {
-  const build = el('td', { class: 'pr-state', 'data-cell': 'Build' }, buildBadge(pr));
+  const build = el('td', { class: 'pr-state', 'data-cell': 'Build' }, buildIcon(pr));
   buildCells.set(pr, build);
   const title = el('td', {},
     el('a', { href: pr.url, target: '_blank', rel: 'noopener' }, `#${pr.number} ${pr.title}`),
@@ -218,7 +218,7 @@ function renderGroup(group) {
 async function completeBuilds(group, sections, notices, isStale) {
   const error = await loadBuilds(sections.flatMap(({ entry }) => entry.prs), (pr) => {
     if (isStale()) return;
-    buildCells.get(pr).replaceChildren(buildBadge(pr));
+    buildCells.get(pr).replaceChildren(buildIcon(pr));
     updateSummary(group);
   }, isStale);
   if (isStale()) return;
@@ -227,7 +227,7 @@ async function completeBuilds(group, sections, notices, isStale) {
   save(group);
   if (error) {
     notices.append(alertBox('theme-warning',
-      `Some builds could not be loaded and are shown as "Unknown". ${error.message} `
+      `Some builds could not be loaded and are shown with a question mark. ${error.message} `
       + 'With a GitHub token all builds are available.'));
   }
 }
