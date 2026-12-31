@@ -40,6 +40,7 @@ URLs must be quoted, otherwise the file is not valid TOML.
 
 ## Deployment to GitHub Pages
 
+This app can be deployed to GitHub Pages in case you want to have it running with your local configuration.
 In the repository settings under *Pages* choose *Deploy from a branch*, then `main` and `/ (root)`.
 
 ## Rate limits and token
