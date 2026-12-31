@@ -1,7 +1,6 @@
 # foss-maintainer
 
-[![Tests](https://github.com/ottlinger/foss-maintainer/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/ottlinger/foss-maintainer/actions/workflows/test.yml)
-[![GitHub Pages](https://github.com/ottlinger/foss-maintainer/actions/workflows/pages/pages-build-deployment/badge.svg?branch=main)](https://github.com/ottlinger/foss-maintainer/actions/workflows/pages/pages-build-deployment)
+[![Test and deploy](https://github.com/ottlinger/foss-maintainer/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/ottlinger/foss-maintainer/actions/workflows/test.yml)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](https://github.com/ottlinger/foss-maintainer/blob/main/LICENSE)
 
 Helper for FOSS maintainers developed with Agentic help. Thanks to Claude Code!
@@ -43,7 +42,8 @@ URLs must be quoted, otherwise the file is not valid TOML.
 ## Deployment to GitHub Pages
 
 This app can be deployed to GitHub Pages in case you want to have it running with your local configuration.
-In the repository settings under *Pages* choose *Deploy from a branch*, then `main` and `/ (root)`.
+In the repository settings under *Pages* choose *GitHub Actions* as source. Every push to `main` is then published,
+but only if the tests pass. Otherwise the last working version stays online.
 
 ## Rate limits and token
 
@@ -66,7 +66,7 @@ node --test            # unit tests
 Without Docker any static web server works, for example `python3 -m http.server 8888`.
 After editing `config.toml` reload the page; if the change does not show up, run `docker compose restart`.
 
-GitHub Actions runs the unit tests on every pull request and on pushes to `main`.
+GitHub Actions runs the unit tests on every pull request and on pushes to `main`, which it also publishes.
 Dependabot checks the GitHub Actions, the Docker image and the bundled libraries weekly.
 
 ### Updating the bundled libraries

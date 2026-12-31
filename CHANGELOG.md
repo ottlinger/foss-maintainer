@@ -2,7 +2,7 @@
 # Changelog
 
 Notable changes to this project, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
-There are no versioned releases: every push to `main` is published, so entries are grouped by date.
+There are no versioned releases: every push to `main` that passes the tests is published, so entries are grouped by date.
 
 ## 2026-12-31
 
@@ -26,5 +26,6 @@ There are no versioned releases: every push to `main` is published, so entries a
 - Unit tests, run by GitHub Actions.
 - Weekly Dependabot updates for GitHub Actions, the Docker image, Bootstrap, Bootstrap Icons, marked and smol-toml, with a check that `vendor/`
   matches `package.json`.
-- Badges for tests, deployment and license in the README.
+- Pushes to `main` are only published if all tests pass.
+- Badges for tests with deployment and for the license in the README.
 - `AGENTS.md` with instructions for coding agents, and this changelog.

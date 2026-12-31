@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-name: Tests
+name: Test and deploy
 
 on:
   push:
@@ -42,3 +42,30 @@ jobs:
             echo "::error::vendor/ is outdated. Run 'npm ci && npm run vendor' and commit the result."
             exit 1
           fi
+
+  # Needs the source "GitHub Actions" in the Pages settings of the repository.
+  deploy:
+    needs: [test, vendor]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Collect the files of the site
+        run: |
+          mkdir _site
+          cp -r index.html config.toml README.md CHANGELOG.md css js vendor _site/
+      - uses: actions/upload-pages-artifact@v5
+      - id: deployment
+        uses: actions/deploy-pages@v5
