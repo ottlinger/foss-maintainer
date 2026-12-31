@@ -7,9 +7,10 @@ Repositories can be collapsed, which the browser remembers. The search in each t
 title of the pull requests; Enter jumps to the first match, another Enter opens it.
 Click a column header to sort the pull requests of that repository, click again to reverse the order.
 Repositories without open pull requests are greyed out.
+The buttons at the top switch between light, dark and automatic colours; the browser remembers the choice.
 
 Loaded data is kept in the browser for 15 minutes, so opening the page again does not cost requests. *Refresh* at the top
-loads everything again, *Refresh* next to a repository only that one; the time next to it tells when it was loaded.
+loads everything again, the arrow next to a repository only that one; the time next to it tells when it was loaded.
 The data is read live from the GitHub API in the browser. There is no build step and no backend.
 
 See [CHANGELOG.md](CHANGELOG.md) for what has changed.

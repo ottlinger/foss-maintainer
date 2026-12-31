@@ -16,10 +16,11 @@ There are no versioned releases: every push to `main` is published, so entries a
 - Search in each tab by repository, number and title of the pull requests.
 - Sortable columns (pull request, last update, build, review) for each repository.
 - Dates in ISO format with time, for example `2026-12-31 23:31`.
-- Refresh button for each repository, which loads only that repository again.
+- Refresh icon next to the name of each repository, which loads only that repository again.
 - Loaded data is kept in the browser for 15 minutes and shown if GitHub cannot be reached.
 - Repositories without open pull requests are greyed out and cannot be unfolded.
 - Icons from Bootstrap Icons for the build state instead of text; the tooltip names the state.
+- Switch between light, dark and automatic colours, remembered by the browser.
 - Docker Compose setup for local development on port 8888.
 - Unit tests, run by GitHub Actions.
 - Weekly Dependabot updates for GitHub Actions, the Docker image, Bootstrap, Bootstrap Icons and smol-toml, with a check that `vendor/`

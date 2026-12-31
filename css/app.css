@@ -1,38 +1,25 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 .repo {
-  position: relative;
   margin-block: 1.5rem;
 }
 
 .repo-summary {
-  min-height: 2rem;
   margin-bottom: 0.75rem;
-  padding-inline-end: 15rem; /* room for .repo-actions */
   overflow-wrap: anywhere;
 }
 
-.repo-actions {
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-end: 0;
-  display: flex;
-  gap: 0.75rem;
-  align-items: center;
+.repo-summary > button {
+  margin-inline: 0.25rem;
+  vertical-align: middle;
 }
 
-.repo-empty .repo-summary,
-.repo-empty .repo-summary * {
+.repo-summary > time {
+  white-space: nowrap;
+}
+
+.repo-empty .repo-summary > :not(button),
+.repo-empty .repo-heading * {
   color: var(--bs-fg-3);
-}
-
-@media (width < 576px) {
-  .repo-summary {
-    padding-inline-end: 5.5rem;
-  }
-
-  .repo-loaded {
-    display: none;
-  }
 }
 
 .repo-heading {
@@ -57,34 +44,55 @@
 }
 
 /* The icon files are used as masks, so that they take the colour of the theme. */
-.build-icon {
+.icon {
   display: inline-block;
   width: 1.25rem;
   height: 1.25rem;
   vertical-align: middle;
   forced-color-adjust: none;
   background-color: var(--bs-theme-fg);
-  mask: var(--build-icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+.icon-light {
+  --icon: url("../vendor/bootstrap-icons/sun-fill.svg");
+}
+
+.icon-dark {
+  --icon: url("../vendor/bootstrap-icons/moon-stars-fill.svg");
+}
+
+.icon-auto {
+  --icon: url("../vendor/bootstrap-icons/circle-half.svg");
+}
+
+/* Follow the text colour of the button, which changes when it is active. */
+[data-theme] > .icon {
+  background-color: currentcolor;
+}
+
+.icon-refresh {
+  --icon: url("../vendor/bootstrap-icons/arrow-clockwise.svg");
 }
 
 .build-success {
-  --build-icon: url("../vendor/bootstrap-icons/check-circle-fill.svg");
+  --icon: url("../vendor/bootstrap-icons/check-circle-fill.svg");
 }
 
 .build-failure {
-  --build-icon: url("../vendor/bootstrap-icons/x-circle-fill.svg");
+  --icon: url("../vendor/bootstrap-icons/x-circle-fill.svg");
 }
 
 .build-pending {
-  --build-icon: url("../vendor/bootstrap-icons/clock-fill.svg");
+  --icon: url("../vendor/bootstrap-icons/clock-fill.svg");
 }
 
 .build-none {
-  --build-icon: url("../vendor/bootstrap-icons/dash-circle.svg");
+  --icon: url("../vendor/bootstrap-icons/dash-circle.svg");
 }
 
 .build-unknown {
-  --build-icon: url("../vendor/bootstrap-icons/question-circle-fill.svg");
+  --icon: url("../vendor/bootstrap-icons/question-circle-fill.svg");
 }
 
 /* The mask would cut off a focus ring around the icon, so show it on the cell. */

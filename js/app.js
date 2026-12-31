@@ -34,6 +34,7 @@ function el(tag, attributes = {}, ...children) {
 }
 
 const badge = ([theme, label]) => el('span', { class: `badge badge-subtle ${theme}` }, label);
+const refreshIcon = () => el('span', { class: 'icon icon-refresh', 'aria-hidden': 'true' });
 const spinner = (label) => el('span', { class: 'spinner-border', role: 'status', 'aria-label': label });
 const alertBox = (theme, message) => el('div', { class: `alert ${theme} mb-3`, role: 'alert' }, el('p', {}, message));
 
@@ -42,7 +43,7 @@ function buildIcon({ build, url, number }) {
   if (build === 'loading') return spinner('Loading build');
   const [theme, label] = BUILD[build];
   return el('a', {
-    class: `build-icon build-${build} ${theme}`, href: `${url}/checks`, target: '_blank', rel: 'noopener',
+    class: `icon build-icon build-${build} ${theme}`, href: `${url}/checks`, target: '_blank', rel: 'noopener',
     title: `${label} – open checks`, 'aria-label': `${label}, open checks of #${number}`,
   });
 }
@@ -118,9 +119,21 @@ function repoSection(group, entry) {
   const rows = prs.map((pr) => ({ pr, node: row(pr), text: `${repo} #${pr.number} ${pr.title}` }));
   const section = { key, entry, rows, notices: el('div') };
 
+  section.button = el('button', {
+    type: 'button', class: 'btn-icon btn-sm theme-secondary', title: `Refresh ${repo}`, 'aria-label': `Refresh ${repo}`,
+  }, refreshIcon());
+  section.button.addEventListener('click', (event) => {
+    // The button is part of the summary, but must not fold the repository.
+    event.preventDefault();
+    event.stopPropagation();
+    if (!section.busy) refreshRepo(group, section);
+  });
+  const header = [heading, section.button,
+    el('time', { class: 'pr-meta', title: 'Last loaded', datetime: new Date(loaded).toISOString() }, formatDateTime(loaded))];
+
   if (prs.length > 0) {
     const table = prTable(group, key, rows);
-    const summaryRow = el('summary', { class: 'repo-summary' }, heading);
+    const summaryRow = el('summary', { class: 'repo-summary' }, ...header);
     section.sort = table.sort;
     section.details = el('details', {}, summaryRow, table.node);
     summaryRow.addEventListener('click', (event) => {
@@ -128,17 +141,8 @@ function repoSection(group, entry) {
       if (!event.target.closest('a') && !group.search.value.trim()) collapsed.save(key, section.details.open);
     });
   }
-  const button = el('button', {
-    type: 'button', class: 'btn-outline btn-sm theme-secondary', 'aria-label': `Refresh ${repo}`,
-  }, 'Refresh');
-  button.addEventListener('click', () => refreshRepo(group, section));
-  section.button = button;
   section.node = el('section', { class: `repo${prs.length === 0 ? ' repo-empty' : ''}` },
-    section.details ?? el('div', { class: 'repo-summary' }, heading, el('span', { class: 'pr-meta' }, ' No open pull requests')),
-    el('div', { class: 'repo-actions' },
-      el('time', { class: 'pr-meta repo-loaded', title: 'Last loaded', datetime: new Date(loaded).toISOString() },
-        formatDateTime(loaded)),
-      button),
+    section.details ?? el('div', { class: 'repo-summary' }, ...header, el('span', { class: 'pr-meta' }, ' · No open pull requests')),
     section.notices);
   return section;
 }
@@ -272,7 +276,7 @@ async function refreshRepo(group, section) {
   const { run } = group;
   const { entry } = section;
   const isStale = () => group.run !== run;
-  section.button.disabled = true;
+  section.busy = true;
   section.button.replaceChildren(spinner('Loading'));
   section.notices.replaceChildren();
   try {
@@ -284,7 +288,7 @@ async function refreshRepo(group, section) {
     const fresh = repoSection(group, { repo: entry.repo, prs, loaded: Date.now() });
     group.data.repos[group.data.repos.indexOf(entry)] = fresh.entry;
     group.sections[group.sections.indexOf(section)] = fresh;
-    const hadFocus = section.node.contains(document.activeElement) || document.activeElement === document.body;
+    const hadFocus = section.node.contains(document.activeElement);
     section.node.replaceWith(fresh.node);
     if (hadFocus) fresh.button.focus({ preventScroll: true });
     fresh.notices.append(...warnings.map((text) => alertBox('theme-warning', text)));
@@ -294,8 +298,8 @@ async function refreshRepo(group, section) {
     await completeBuilds(group, [fresh], fresh.notices, isStale);
   } catch (error) {
     if (isStale()) return;
-    section.button.disabled = false;
-    section.button.replaceChildren('Refresh');
+    section.busy = false;
+    section.button.replaceChildren(refreshIcon());
     section.notices.replaceChildren(alertBox('theme-danger', error.message));
   }
 }
