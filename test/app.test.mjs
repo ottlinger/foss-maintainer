@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { parseConfig, parseTarget } from '../js/config.js';
 import { buildFromChecks, buildFromRollup, buildQueries, reviewFromGraphql } from '../js/github.js';
+import { matches } from '../js/search.js';
 
 const NO_STATUS = { state: 'pending', total_count: 0 };
 const run = (conclusion, status = 'completed') => ({ status, conclusion });
@@ -61,4 +62,10 @@ test('review state', () => {
   assert.equal(reviewFromGraphql('REVIEW_REQUIRED', [{ state: 'APPROVED' }]), 'none');
   assert.equal(reviewFromGraphql(null, [{ state: 'APPROVED' }]), 'approved');
   assert.equal(reviewFromGraphql(null, [{ state: 'APPROVED' }, { state: 'CHANGES_REQUESTED' }]), 'changes');
+});
+
+test('search needs all words, in any order and case', () => {
+  const text = 'apache/creadur-rat #859 RAT-163: Add Gradle plugin';
+  for (const query of ['', 'creadur-rat', '#859', 'gradle RAT-163', '  Plugin  ']) assert.ok(matches(query, text), query);
+  assert.ok(!matches('gradle whisker', text));
 });

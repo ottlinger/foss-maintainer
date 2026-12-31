@@ -2,8 +2,10 @@
 import { Dialog } from '../vendor/bootstrap/bootstrap.bundle.min.js';
 import { parseConfig } from './config.js';
 import { loadBuilds, loadPullRequests } from './github.js';
+import { matches } from './search.js';
 
 const TOKEN_KEY = 'foss-maintainer.token';
+const COLLAPSED_KEY = 'foss-maintainer.collapsed';
 const BUILD = {
   success: ['theme-success', '✓ Green'],
   failure: ['theme-danger', '✗ Red'],
@@ -52,16 +54,75 @@ function row(pr, cells) {
   return el('tr', {}, title, build, el('td', { class: 'pr-state', 'data-cell': 'Review' }, badge(REVIEW[pr.review])));
 }
 
-function repoSection(repo, prs, cells) {
-  const heading = el('h2', { class: 'repo-heading' },
-    el('a', { href: `https://github.com/${repo}/pulls`, target: '_blank', rel: 'noopener' }, repo),
-    ' ', badge(['theme-secondary', String(prs.length)]));
-  if (prs.length === 0) return el('section', {}, heading, el('p', { class: 'pr-meta' }, 'No open pull requests found.'));
+/** Remembers collapsed repositories across refreshes and visits. */
+const collapsed = {
+  read() {
+    try {
+      return new Set(JSON.parse(localStorage.getItem(COLLAPSED_KEY)));
+    } catch {
+      return new Set();
+    }
+  },
+  save(key, isCollapsed) {
+    const keys = this.read();
+    if (isCollapsed) keys.add(key);
+    else keys.delete(key);
+    localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...keys]));
+  },
+};
+
+/** Builds a collapsible repository and registers it in group.sections for the search. */
+function repoSection(group, { repo, prs }, cells) {
+  const key = `${group.id}/${repo}`.toLowerCase();
+  const summaryRow = el('summary', { class: 'repo-summary' },
+    el('h2', { class: 'repo-heading' },
+      el('a', { href: `https://github.com/${repo}/pulls`, target: '_blank', rel: 'noopener' }, repo),
+      ' ', badge(['theme-secondary', String(prs.length)])));
+  const rows = prs.map((pr) => ({ node: row(pr, cells), text: `${repo} #${pr.number} ${pr.title}` }));
   const head = el('thead', {}, el('tr', {},
     ...['Pull request', 'Build', 'Review'].map((label) => el('th', { scope: 'col' }, label))));
-  return el('section', {}, heading,
-    el('div', { class: 'table-card table-responsive' },
-      el('table', { class: 'table table-hover sm:table-stacked' }, head, el('tbody', {}, ...prs.map((pr) => row(pr, cells))))));
+  const content = prs.length === 0
+    ? el('p', { class: 'pr-meta' }, 'No open pull requests found.')
+    : el('div', { class: 'table-card table-responsive' },
+      el('table', { class: 'table table-hover sm:table-stacked' }, head, el('tbody', {}, ...rows.map(({ node }) => node))));
+  const node = el('details', { class: 'repo' }, summaryRow, content);
+  summaryRow.addEventListener('click', (event) => {
+    // The click toggles afterwards. During a search everything is unfolded, so do not remember that.
+    if (!event.target.closest('a') && !group.search.value.trim()) collapsed.save(key, node.open);
+  });
+  group.sections.push({ node, key, repo, rows });
+  return node;
+}
+
+/** Shows only what matches the search of the tab, unfolded; without a search shows everything. */
+function applySearch(group) {
+  const query = group.search.value.trim();
+  const closed = collapsed.read();
+  let hits = 0;
+  for (const { node, key, repo, rows } of group.sections) {
+    let visible = 0;
+    for (const { node: tr, text } of rows) {
+      tr.hidden = !matches(query, text);
+      if (!tr.hidden) visible++;
+    }
+    node.hidden = visible === 0 && !matches(query, repo);
+    node.open = query ? true : !closed.has(key);
+    hits += visible;
+  }
+  const found = group.sections.some(({ node }) => !node.hidden);
+  group.hits.textContent = !query || group.sections.length === 0 ? ''
+    : found ? `Matching pull requests: ${hits}` : 'Nothing found.';
+}
+
+/** Moves the focus to the first matching pull request, or repository if it has none. */
+function jumpToFirstHit(group) {
+  const section = group.sections.find(({ node }) => !node.hidden);
+  if (!section) return;
+  const hit = section.rows.find(({ node }) => !node.hidden);
+  section.node.open = true;
+  const link = (hit?.node ?? section.node).querySelector('a');
+  link.focus({ preventScroll: true });
+  link.scrollIntoView({ block: 'center' });
 }
 
 /** Configured repositories first (also without PRs), then those found through profiles. */
@@ -88,7 +149,9 @@ async function loadGroup(group) {
   const run = Symbol(group.id);
   group.run = run; // a newer run makes this one stale
   const isStale = () => group.run !== run;
-  group.pane.replaceChildren(el('p', {}, spinner('Loading'), ' Loading pull requests…'));
+  group.sections = [];
+  group.hits.textContent = '';
+  group.body.replaceChildren(el('p', {}, spinner('Loading'), ' Loading pull requests…'));
   group.counter.textContent = '…';
   try {
     const { prs, warnings } = await loadPullRequests(group.targets, getToken());
@@ -99,9 +162,10 @@ async function loadGroup(group) {
     const info = el('p', { class: 'pr-meta' }, summary(prs));
     const repos = groupByRepo(group.targets, prs);
     group.counter.textContent = prs.length;
-    group.pane.replaceChildren(notices, info,
-      ...repos.map(({ repo, prs: list }) => repoSection(repo, list, cells)),
+    group.body.replaceChildren(notices, info,
+      ...repos.map((entry) => repoSection(group, entry, cells)),
       ...(repos.length === 0 ? [el('p', {}, 'No open pull requests found.')] : []));
+    applySearch(group);
 
     const error = await loadBuilds(prs, (pr) => {
       if (isStale()) return;
@@ -116,7 +180,7 @@ async function loadGroup(group) {
   } catch (error) {
     if (isStale()) return;
     group.counter.textContent = '!';
-    group.pane.replaceChildren(alertBox('theme-danger', error.message));
+    group.body.replaceChildren(alertBox('theme-danger', error.message));
   }
 }
 
@@ -131,6 +195,19 @@ function createTabs(groups) {
     group.pane = el('div', {
       class: `tab-pane${active}`, id: `pane-${i}`, role: 'tabpanel', 'aria-labelledby': `tab-${i}`, tabindex: '0',
     });
+    group.sections = [];
+    group.search = el('input', {
+      type: 'search', class: 'form-control', autocomplete: 'off', spellcheck: 'false',
+      placeholder: 'Find repository or pull request, Enter jumps to the first match',
+      'aria-label': `Find repository or pull request in ${group.name}`,
+    });
+    group.hits = el('p', { class: 'pr-meta search-hits', role: 'status' });
+    group.body = el('div');
+    group.pane.append(group.search, group.hits, group.body);
+    group.search.addEventListener('input', () => applySearch(group));
+    group.search.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && !event.isComposing) jumpToFirstHit(group);
+    });
     // Tabs load when first opened to go easy on the rate limit.
     group.tab.addEventListener('shown.bs.tab', () => group.run || loadGroup(group));
     $('tabs').append(el('li', { class: 'nav-item', role: 'presentation' }, group.tab));
@@ -142,7 +219,9 @@ function reload(groups) {
   for (const group of groups) {
     group.run = null;
     group.counter.textContent = '–';
-    group.pane.replaceChildren();
+    group.sections = [];
+    group.hits.textContent = '';
+    group.body.replaceChildren();
     if (group.tab.classList.contains('active')) loadGroup(group);
   }
 }

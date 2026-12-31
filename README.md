@@ -3,6 +3,8 @@ Helper for FOSS maintainers developed with Agentic help. Thanks to Claude Code!
 
 A static page that lists the open pull requests of configurable GitHub repositories and profiles,
 grouped by repository, with their build (green/red/running) and review (approved/changes requested) state.
+Repositories can be collapsed, which the browser remembers. The search in each tab filters by repository, number and
+title of the pull requests; Enter jumps to the first match, another Enter opens it.
 The data is read live from the GitHub API in the browser. There is no build step and no backend.
 
 ## Configuration

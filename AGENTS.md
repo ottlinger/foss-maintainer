@@ -16,11 +16,12 @@ See [README.md](README.md) for configuration, deployment and local start.
 
 - Run `node --test` after every change and before every commit. All tests must pass.
 - The tests need neither network access nor installed packages. Keep it that way.
-- Add or adapt tests in `test/` when changing the logic in `js/config.js` or `js/github.js`.
+- Add or adapt tests in `test/` when changing the logic in `js/config.js`, `js/github.js` or `js/search.js`.
 
 ## Code
 
-- `js/config.js` parses `config.toml`, `js/github.js` talks to the GitHub API, `js/app.js` renders the page.
+- `js/config.js` parses `config.toml`, `js/github.js` talks to the GitHub API, `js/search.js` matches
+  search terms, `js/app.js` renders the page.
 - Do not edit files in `vendor/`; they are copies of released libraries. To update them change the version in
   `package.json`, then run `npm install --ignore-scripts && npm run vendor`.
 - Insert data from GitHub as text (see `el()` in `js/app.js`), never as HTML.

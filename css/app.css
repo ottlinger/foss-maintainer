@@ -1,7 +1,21 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+.repo {
+  margin-block: 1.5rem;
+}
+
+.repo-summary {
+  margin-bottom: 0.75rem;
+  cursor: pointer;
+}
+
 .repo-heading {
-  margin-block: 1.5rem 0.75rem;
+  display: inline;
   font-size: 1.125rem;
+}
+
+.search-hits {
+  min-height: 1.5em;
+  margin-block: 0.25rem 0.5rem;
 }
 
 .pr-meta {
