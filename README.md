@@ -1,4 +1,9 @@
 # foss-maintainer
+
+[![Tests](https://github.com/ottlinger/foss-maintainer/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/ottlinger/foss-maintainer/actions/workflows/test.yml)
+[![GitHub Pages](https://github.com/ottlinger/foss-maintainer/actions/workflows/pages/pages-build-deployment/badge.svg?branch=main)](https://github.com/ottlinger/foss-maintainer/actions/workflows/pages/pages-build-deployment)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](https://github.com/ottlinger/foss-maintainer/blob/main/LICENSE)
+
 Helper for FOSS maintainers developed with Agentic help. Thanks to Claude Code!
 
 A static page that lists the open pull requests of configurable GitHub repositories and profiles,

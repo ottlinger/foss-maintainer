@@ -26,4 +26,5 @@ There are no versioned releases: every push to `main` is published, so entries a
 - Unit tests, run by GitHub Actions.
 - Weekly Dependabot updates for GitHub Actions, the Docker image, Bootstrap, Bootstrap Icons, marked and smol-toml, with a check that `vendor/`
   matches `package.json`.
+- Badges for tests, deployment and license in the README.
 - `AGENTS.md` with instructions for coding agents, and this changelog.
