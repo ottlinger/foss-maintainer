@@ -15,6 +15,7 @@ There are no versioned releases: every push to `main` that passes the tests is p
 - Optional GitHub token, kept in the browser tab, to load all builds despite the rate limit.
 - Collapsible repositories; the browser remembers which ones are collapsed.
 - Search in each tab by repository, number, title and author of the pull requests, with a button to clear it.
+- The summary of a tab shows icons for green and red builds; clicking one shows only pull requests with such builds.
 - Sortable columns (pull request, last update, build, review) for each repository.
 - Dates in ISO format with time, for example `2026-12-31 23:31`.
 - Refresh icon next to the name of each repository, which loads only that repository again.

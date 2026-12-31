@@ -145,8 +145,8 @@ function repoSection(group, entry) {
     section.sort = table.sort;
     section.details = el('details', {}, summaryRow, table.node);
     summaryRow.addEventListener('click', (event) => {
-      // The click toggles afterwards. During a search everything is unfolded, so do not remember that.
-      if (!event.target.closest('a') && !group.search.value.trim()) collapsed.save(key, section.details.open);
+      // The click toggles afterwards. During a search or with a filter everything is unfolded, so do not remember that.
+      if (!event.target.closest('a') && !isFiltered(group)) collapsed.save(key, section.details.open);
     });
   }
   section.node = el('section', { class: `repo${prs.length === 0 ? ' repo-empty' : ''}` },
@@ -156,24 +156,27 @@ function repoSection(group, entry) {
   return section;
 }
 
-/** Shows only what matches the search of the tab, unfolded; without a search shows everything. */
+const isFiltered = (group) => Boolean(group.search.value.trim() || group.buildFilter);
+
+/** Shows only what matches the search and the build filter of the tab, unfolded; without them everything. */
 function applySearch(group) {
   const query = group.search.value.trim();
   group.clear.hidden = group.search.value === '';
+  const filtered = isFiltered(group);
   const closed = collapsed.read();
   let hits = 0;
   for (const { node, details, key, entry: { repo }, rows } of group.sections) {
     let visible = 0;
-    for (const { node: tr, text } of rows) {
-      tr.hidden = !matches(query, text);
+    for (const { node: tr, text, pr } of rows) {
+      tr.hidden = !matches(query, text) || Boolean(group.buildFilter && pr.build !== group.buildFilter);
       if (!tr.hidden) visible++;
     }
-    node.hidden = visible === 0 && !matches(query, repo);
-    if (details) details.open = query ? true : !closed.has(key);
+    node.hidden = visible === 0 && (Boolean(group.buildFilter) || !matches(query, repo));
+    if (details) details.open = filtered ? true : !closed.has(key);
     hits += visible;
   }
   const found = group.sections.some(({ node }) => !node.hidden);
-  group.hits.textContent = !query || group.sections.length === 0 ? ''
+  group.hits.textContent = !filtered || group.sections.length === 0 ? ''
     : found ? `Matching pull requests: ${hits}` : 'Nothing found.';
 }
 
@@ -188,10 +191,38 @@ function jumpToFirstHit(group) {
   link.scrollIntoView({ block: 'center' });
 }
 
-function summary(prs) {
-  const count = (key, value) => prs.filter((pr) => pr[key] === value).length;
-  return `${prs.length} open · ${count('build', 'success')} green · ${count('build', 'failure')} red · `
-    + `${count('review', 'approved')} approved`;
+/** The line above the repositories. Its build icons filter the tab, a second click shows all again. */
+function createSummary(group) {
+  const open = el('span');
+  const approved = el('span');
+  const filters = ['success', 'failure'].map((build) => {
+    const [theme, label] = BUILD[build];
+    const count = el('span', { 'aria-hidden': 'true' });
+    const button = el('button', { type: 'button', class: 'summary-filter' },
+      el('span', { class: `icon build-icon build-${build} ${theme}`, 'aria-hidden': 'true' }), count);
+    button.addEventListener('click', () => {
+      group.buildFilter = group.buildFilter === build ? null : build;
+      updateSummary(group);
+      applySearch(group);
+    });
+    return { build, label, count, button };
+  });
+  const node = el('div', { class: 'pr-meta summary' }, open, ...filters.map(({ button }) => button), approved);
+  const update = (prs) => {
+    open.textContent = `${prs.length} open`;
+    approved.textContent = `${prs.filter(({ review }) => review === 'approved').length} approved`;
+    for (const { build, label, count, button } of filters) {
+      const number = prs.filter((pr) => pr.build === build).length;
+      const active = group.buildFilter === build;
+      const text = `${label}: ${number} – ${active ? 'show all again' : 'show only these'}`;
+      count.textContent = number;
+      button.title = text;
+      button.setAttribute('aria-label', text);
+      button.setAttribute('aria-pressed', String(active));
+      button.disabled = number === 0 && !active;
+    }
+  };
+  return { node, update };
 }
 
 const save = (group) => writeCache(localStorage, group, group.data);
@@ -199,7 +230,7 @@ const save = (group) => writeCache(localStorage, group, group.data);
 function updateSummary(group) {
   const prs = group.data.repos.flatMap((entry) => entry.prs);
   group.counter.textContent = prs.length;
-  group.info.textContent = summary(prs);
+  group.summary.update(prs);
 }
 
 /** Shows group.data. */
@@ -207,8 +238,8 @@ function renderGroup(group) {
   const { repos, warnings } = group.data;
   group.sections = repos.map((entry) => repoSection(group, entry));
   group.notices = el('div', {}, ...warnings.map((text) => alertBox('theme-warning', text)));
-  group.info = el('p', { class: 'pr-meta' });
-  group.body.replaceChildren(group.notices, group.info, ...group.sections.map(({ node }) => node),
+  group.summary = createSummary(group);
+  group.body.replaceChildren(group.notices, group.summary.node, ...group.sections.map(({ node }) => node),
     ...(repos.length === 0 ? [el('p', {}, 'No open pull requests found.')] : []));
   updateSummary(group);
   applySearch(group);
@@ -220,6 +251,7 @@ async function completeBuilds(group, sections, notices, isStale, fresh) {
     if (isStale()) return;
     buildCells.get(pr).replaceChildren(buildIcon(pr));
     updateSummary(group);
+    if (group.buildFilter) applySearch(group);
   }, isStale, fresh);
   if (isStale()) return;
   // Only now, so that rows do not move around while builds are still coming in.
@@ -314,6 +346,7 @@ function createTabs(groups) {
     });
     group.sections = [];
     group.sorts = new Map();
+    group.buildFilter = null;
     group.search = el('input', {
       type: 'search', class: 'form-control', autocomplete: 'off', spellcheck: 'false',
       placeholder: 'Find repository, pull request or author, Enter jumps to the first match',
