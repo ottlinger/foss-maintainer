@@ -1,5 +1,5 @@
 # foss-maintainer
-Helper for FOSS maintainers.
+Helper for FOSS maintainers developed with Agentic help. Thanks to Claude Code!
 
 A static page that lists the open pull requests of configurable GitHub repositories and profiles,
 grouped by repository, with their build (green/red/running) and review (approved/changes requested) state.
@@ -40,11 +40,11 @@ browser tab and only sent to `api.github.com`. Never put a token into `config.to
 ## Development
 
 ```sh
-docker compose up -d   # then open http://localhost:8000
+docker compose up -d   # then open http://localhost:8888
 node --test            # unit tests
 ```
 
-Without Docker any static web server works, for example `python3 -m http.server 8000`.
+Without Docker any static web server works, for example `python3 -m http.server 8888`.
 After editing `config.toml` reload the page; if the change does not show up, run `docker compose restart`.
 
 GitHub Actions runs the unit tests on every pull request and on pushes to `main`.
