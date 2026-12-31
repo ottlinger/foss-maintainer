@@ -1,0 +1,21 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+# Changelog
+
+Notable changes to this project, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+There are no versioned releases: every push to `main` is published, so entries are grouped by date.
+
+## 2026-12-31
+
+### Added
+
+- Dashboard of the open pull requests of configurable GitHub repositories and profiles, one tab per group in
+  `config.toml`, with build and review state. Runs on GitHub Pages without a backend.
+- Links to the pull requests, to their checks (build badge) and to the pull request list of each repository.
+- Optional GitHub token, kept in the browser tab, to load all builds despite the rate limit.
+- Collapsible repositories; the browser remembers which ones are collapsed.
+- Search in each tab by repository, number and title of the pull requests.
+- Docker Compose setup for local development on port 8888.
+- Unit tests, run by GitHub Actions.
+- Weekly Dependabot updates for GitHub Actions, the Docker image, Bootstrap and smol-toml, with a check that `vendor/`
+  matches `package.json`.
+- `AGENTS.md` with instructions for coding agents, and this changelog.

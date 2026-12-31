@@ -18,6 +18,14 @@ See [README.md](README.md) for configuration, deployment and local start.
 - The tests need neither network access nor installed packages. Keep it that way.
 - Add or adapt tests in `test/` when changing the logic in `js/config.js`, `js/github.js` or `js/search.js`.
 
+## Changelog
+
+- Update [CHANGELOG.md](CHANGELOG.md) in the same commit as every notable change, without being asked. Notable is what
+  users or maintainers notice: features, fixes, configuration, deployment, library updates. Skip pure refactoring and typos.
+- Add the entry under today's date (`## YYYY-MM-DD`, newest first), below `### Added`, `### Changed`, `### Fixed`,
+  `### Removed` or `### Security`. Create missing headings and leave out empty ones.
+- Write one short English sentence about the effect of the change, not about the code. Do not rewrite entries of earlier days.
+
 ## Code
 
 - `js/config.js` parses `config.toml`, `js/github.js` talks to the GitHub API, `js/search.js` matches

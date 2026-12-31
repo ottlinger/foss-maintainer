@@ -7,6 +7,8 @@ Repositories can be collapsed, which the browser remembers. The search in each t
 title of the pull requests; Enter jumps to the first match, another Enter opens it.
 The data is read live from the GitHub API in the browser. There is no build step and no backend.
 
+See [CHANGELOG.md](CHANGELOG.md) for what has changed.
+
 ## Configuration
 
 Edit [`config.toml`](config.toml). Every `[servers.<id>]` table becomes a tab:
