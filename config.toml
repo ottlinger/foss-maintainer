@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Every [servers.<id>] table becomes one tab, in the order given here.
+# Each <id> may be used only once.
 #   name    = label of the tab (optional, defaults to <id>)
 #   servers = one GitHub URL or a list of them:
 #             https://github.com/<owner>/<repo>  a single repository
@@ -19,6 +20,6 @@ servers = [
 name = "My GH profile"
 servers = "https://github.com/ottlinger/"
 
-[servers.profile]
+[servers.voteeasy]
 name = "VoteEasy"
 servers = "https://github.com/voteeasy/"
