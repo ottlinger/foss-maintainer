@@ -207,3 +207,12 @@
 .help table {
   margin-bottom: 1rem;
 }
+
+.help img {
+  max-width: 100%;
+  height: auto;
+}
+
+.help td code {
+  overflow-wrap: anywhere;
+}
