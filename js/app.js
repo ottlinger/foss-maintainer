@@ -343,7 +343,7 @@ function createHelpTab() {
   const tab = el('button', {
     class: 'nav-link', id: 'tab-help', type: 'button', role: 'tab', 'data-bs-toggle': 'tab',
     'data-bs-target': '#pane-help', 'aria-controls': 'pane-help', 'aria-selected': 'false',
-  }, 'Help');
+  }, el('span', { class: 'icon icon-help', 'aria-hidden': 'true' }), ' Help');
   const pane = el('div', {
     class: 'tab-pane', id: 'pane-help', role: 'tabpanel', 'aria-labelledby': 'tab-help', tabindex: '0',
   });
@@ -356,7 +356,8 @@ function createHelpTab() {
       pane.replaceChildren(alertBox('theme-danger', error.message));
     }
   });
-  $('tabs').append(el('li', { class: 'nav-item', role: 'presentation' }, tab));
+  // Set apart on the right, as it is not a group of repositories.
+  $('tabs').append(el('li', { class: 'nav-item ms-auto', role: 'presentation' }, tab));
   $('panes').append(pane);
 }
 

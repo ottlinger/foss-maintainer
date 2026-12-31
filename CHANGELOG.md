@@ -21,7 +21,7 @@ There are no versioned releases: every push to `main` is published, so entries a
 - Repositories without open pull requests are greyed out, marked with a tick and cannot be unfolded.
 - Icons from Bootstrap Icons for the build state instead of text; the tooltip names the state.
 - Switch between light, dark and automatic colours, remembered by the browser.
-- Help tab that shows the README and, from there, this changelog.
+- Help tab, set apart on the right with its own icon, that shows the README and, from there, this changelog.
 - Docker Compose setup for local development on port 8888.
 - Unit tests, run by GitHub Actions.
 - Weekly Dependabot updates for GitHub Actions, the Docker image, Bootstrap, Bootstrap Icons, marked and smol-toml, with a check that `vendor/`
