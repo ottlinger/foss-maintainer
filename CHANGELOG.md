@@ -9,6 +9,7 @@ There are no versioned releases: every push to `main` that passes the tests is p
 ### Added
 
 - The GitHub token can optionally be remembered by the browser instead of only by the tab.
+- Reloading the page keeps the selected tab instead of returning to the first one.
 
 ### Changed
 

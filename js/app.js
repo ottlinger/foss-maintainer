@@ -10,6 +10,8 @@ import { COLUMNS, DEFAULT_SORT, comparePullRequests, groupByRepo, nextSort } fro
 import { isRemembered, readToken, removeToken, saveToken } from './token.js';
 
 const COLLAPSED_KEY = 'foss-maintainer.collapsed';
+const TAB_KEY = 'foss-maintainer.tab';
+const HELP_TAB = 'help';
 const BUILD = {
   success: ['theme-success', 'Build passed'],
   failure: ['theme-danger', 'Build failed'],
@@ -86,6 +88,27 @@ const collapsed = {
     localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...keys]));
   },
 };
+
+/** Remembers the selected tab across reloads of the page, separately for each browser tab. */
+const selectedTab = {
+  read() {
+    try {
+      return sessionStorage.getItem(TAB_KEY);
+    } catch {
+      return null; // Storage is blocked.
+    }
+  },
+  save(key) {
+    try {
+      sessionStorage.setItem(TAB_KEY, key);
+    } catch {
+      // Storage is full or blocked: a reload starts with the first tab.
+    }
+  },
+};
+
+// The prefix keeps a group with the ID "help" apart from the help tab.
+const tabKey = (group) => `group:${group.id}`;
 
 /** Builds the table of a repository. Its sort order is kept in group.sorts across refreshes. */
 function prTable(group, key, rows) {
@@ -334,12 +357,16 @@ async function refreshRepo(group, section) {
 }
 
 function createTabs(groups) {
+  const selected = selectedTab.read();
+  // The remembered group may be gone from config.toml.
+  const first = selected === HELP_TAB ? null : groups.find((group) => tabKey(group) === selected) ?? groups[0];
   groups.forEach((group, i) => {
-    const active = i === 0 ? ' active' : '';
+    const isActive = group === first;
+    const active = isActive ? ' active' : '';
     group.counter = el('span', { class: 'badge badge-subtle theme-secondary' }, '–');
     group.tab = el('button', {
       class: `nav-link${active}`, id: `tab-${i}`, type: 'button', role: 'tab', 'data-bs-toggle': 'tab',
-      'data-bs-target': `#pane-${i}`, 'aria-controls': `pane-${i}`, 'aria-selected': String(i === 0),
+      'data-bs-target': `#pane-${i}`, 'aria-controls': `pane-${i}`, 'aria-selected': String(isActive),
     }, group.name, ' ', group.counter);
     group.pane = el('div', {
       class: `tab-pane${active}`, id: `pane-${i}`, role: 'tabpanel', 'aria-labelledby': `tab-${i}`, tabindex: '0',
@@ -368,7 +395,10 @@ function createTabs(groups) {
       if (event.key === 'Enter' && !event.isComposing) jumpToFirstHit(group);
     });
     // Tabs load when first opened to go easy on the rate limit.
-    group.tab.addEventListener('shown.bs.tab', () => group.run || loadGroup(group));
+    group.tab.addEventListener('shown.bs.tab', () => {
+      selectedTab.save(tabKey(group));
+      if (!group.run) loadGroup(group);
+    });
     $('tabs').append(el('li', { class: 'nav-item', role: 'presentation' }, group.tab));
     $('panes').append(group.pane);
   });
@@ -376,14 +406,16 @@ function createTabs(groups) {
 
 /** The last tab. It also works if config.toml is broken, as it explains the configuration. */
 function createHelpTab() {
+  const isActive = selectedTab.read() === HELP_TAB;
+  const active = isActive ? ' active' : '';
   const tab = el('button', {
-    class: 'nav-link', id: 'tab-help', type: 'button', role: 'tab', 'data-bs-toggle': 'tab',
-    'data-bs-target': '#pane-help', 'aria-controls': 'pane-help', 'aria-selected': 'false',
+    class: `nav-link${active}`, id: 'tab-help', type: 'button', role: 'tab', 'data-bs-toggle': 'tab',
+    'data-bs-target': '#pane-help', 'aria-controls': 'pane-help', 'aria-selected': String(isActive),
   }, el('span', { class: 'icon icon-help', 'aria-hidden': 'true' }), ' Help');
   const pane = el('div', {
-    class: 'tab-pane', id: 'pane-help', role: 'tabpanel', 'aria-labelledby': 'tab-help', tabindex: '0',
+    class: `tab-pane${active}`, id: 'pane-help', role: 'tabpanel', 'aria-labelledby': 'tab-help', tabindex: '0',
   });
-  tab.addEventListener('shown.bs.tab', async () => {
+  const load = async () => {
     if (pane.querySelector('.help')) return;
     pane.replaceChildren(el('p', {}, spinner('Loading')));
     try {
@@ -391,10 +423,15 @@ function createHelpTab() {
     } catch (error) {
       pane.replaceChildren(alertBox('theme-danger', error.message));
     }
+  };
+  tab.addEventListener('shown.bs.tab', () => {
+    selectedTab.save(HELP_TAB);
+    load();
   });
   // Set apart on the right, as it is not a group of repositories.
   $('tabs').append(el('li', { class: 'nav-item ms-auto', role: 'presentation' }, tab));
   $('panes').append(pane);
+  if (isActive) load();
 }
 
 /** Drops what is shown; the active tab loads now, the others when they are opened. */
