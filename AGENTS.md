@@ -9,7 +9,8 @@ See [README.md](README.md) for configuration, deployment and local start.
 - **No credentials are needed** to develop, test or run this project. Do not ask for any.
 - **Never commit credentials**: no tokens, passwords or keys, neither in code, `config.toml`, tests nor
   workflows. Everything in this repository is published.
-- The optional GitHub token is entered by the user in the browser and stays in its session storage.
+- The optional GitHub token is entered by the user in the browser and stays in its session storage or,
+  only if the user ticks *Remember in this browser*, in its local storage. Keep that option off by default.
   Do not store, log or send it anywhere other than `api.github.com`.
 
 ## Tests
@@ -31,7 +32,7 @@ See [README.md](README.md) for configuration, deployment and local start.
 
 - `js/config.js` parses `config.toml`, `js/github.js` talks to the GitHub API, `js/search.js` matches
   search terms, `js/sort.js` orders pull requests, `js/format.js` formats dates, `js/cache.js` keeps loaded data in
-  the browser, `js/theme.js` switches the colours, `js/help.js` shows the README, `js/app.js` renders the page.
+  the browser, `js/token.js` keeps the GitHub token, `js/theme.js` switches the colours, `js/help.js` shows the README, `js/app.js` renders the page.
 - Show dates as `2026-12-31 23:31`: use `formatDateTime()`, not the locale functions of the browser.
 - `media/logo.svg` and its simpler version for small sizes, `media/favicon.svg`, are the sources of the images in
   `media/`. Render the others again when changing them.

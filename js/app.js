@@ -7,8 +7,8 @@ import { formatDateTime } from './format.js';
 import { showHelp } from './help.js';
 import { matches } from './search.js';
 import { COLUMNS, DEFAULT_SORT, comparePullRequests, groupByRepo, nextSort } from './sort.js';
+import { isRemembered, readToken, removeToken, saveToken } from './token.js';
 
-const TOKEN_KEY = 'foss-maintainer.token';
 const COLLAPSED_KEY = 'foss-maintainer.collapsed';
 const BUILD = {
   success: ['theme-success', 'Build passed'],
@@ -24,7 +24,7 @@ const REVIEW = {
 };
 
 const $ = (id) => document.getElementById(id);
-const getToken = () => sessionStorage.getItem(TOKEN_KEY);
+const getToken = () => readToken(sessionStorage, localStorage);
 
 /** Creates an element. Children are added as text or nodes, never parsed as HTML. */
 function el(tag, attributes = {}, ...children) {
@@ -414,10 +414,11 @@ function setUpToken(groups) {
   const showState = () => {
     $('token-button').textContent = getToken() ? 'Token: active' : 'Token: none';
     $('token-remove').disabled = !getToken();
+    $('token-remember').checked = isRemembered(sessionStorage, localStorage);
   };
   const apply = (token) => {
-    if (token) sessionStorage.setItem(TOKEN_KEY, token);
-    else sessionStorage.removeItem(TOKEN_KEY);
+    if (token) saveToken(sessionStorage, localStorage, token, $('token-remember').checked);
+    else removeToken(sessionStorage, localStorage);
     $('token-input').value = '';
     showState();
     Dialog.getOrCreateInstance($('token-dialog')).hide();

@@ -4,6 +4,12 @@
 Notable changes to this project, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 There are no versioned releases: every push to `main` that passes the tests is published, so entries are grouped by date.
 
+## 2027-01-01
+
+### Added
+
+- The GitHub token can optionally be remembered by the browser instead of only by the tab.
+
 ## 2026-12-31
 
 ### Added

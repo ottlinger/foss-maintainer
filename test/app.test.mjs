@@ -9,6 +9,7 @@ import { formatDateTime } from '../js/format.js';
 import { localMarkdown } from '../js/help.js';
 import { matches } from '../js/search.js';
 import { DEFAULT_SORT, comparePullRequests, groupByRepo, nextSort } from '../js/sort.js';
+import { isRemembered, readToken, removeToken, saveToken } from '../js/token.js';
 
 const NO_STATUS = { state: 'pending', total_count: 0 };
 const run = (conclusion, status = 'completed') => ({ status, conclusion });
@@ -150,4 +151,51 @@ test('Dependabot and Renovate are robots, everybody else is linked', () => {
   assert.deepEqual(author('ottlinger', url), { author: 'ottlinger', authorUrl: url, robot: false });
   assert.equal(author('renovated', url).robot, false);
   assert.deepEqual(author(undefined, undefined), { author: 'ghost', authorUrl: null, robot: false });
+});
+
+const memoryStorage = () => {
+  const items = new Map();
+  return {
+    getItem: (key) => items.get(key) ?? null,
+    setItem: (key, value) => items.set(key, value),
+    removeItem: (key) => items.delete(key),
+    size: () => items.size,
+  };
+};
+
+test('token stays in the tab unless it is to be remembered', () => {
+  const [session, local] = [memoryStorage(), memoryStorage()];
+  assert.equal(readToken(session, local), null);
+  assert.equal(isRemembered(session, local), false);
+
+  saveToken(session, local, 'one', false);
+  assert.equal(readToken(session, local), 'one');
+  assert.equal(isRemembered(session, local), false);
+  assert.equal(local.size(), 0);
+
+  saveToken(session, local, 'two', true);
+  assert.equal(readToken(memoryStorage(), local), 'two');
+  assert.equal(isRemembered(session, local), true);
+  assert.equal(session.size(), 0);
+
+  saveToken(session, local, 'three', false);
+  assert.equal(readToken(session, local), 'three');
+  assert.equal(local.size(), 0);
+});
+
+test('removing the token clears both storages', () => {
+  const [session, local] = [memoryStorage(), memoryStorage()];
+  saveToken(session, local, 'one', true);
+  session.setItem('foss-maintainer.token', 'two');
+  removeToken(session, local);
+  assert.equal(readToken(session, local), null);
+  assert.equal(session.size() + local.size(), 0);
+});
+
+test('token is kept for the tab if it cannot be remembered', () => {
+  const [session, local] = [memoryStorage(), memoryStorage()];
+  local.setItem = () => { throw new Error('QuotaExceededError'); };
+  saveToken(session, local, 'one', true);
+  assert.equal(readToken(session, local), 'one');
+  assert.equal(isRemembered(session, local), false);
 });

@@ -69,8 +69,15 @@ The others are shown with a question mark. Finished builds are cached for 10 min
 by *Refresh all*. The arrow next to a repository and a new push to a pull request always load them again.
 
 With a token (button at the top right) everything is loaded in a few requests. A fine-grained token with access to
-public repositories and no further permissions is meant to suffice. It is kept in the session storage of the
-browser tab and only sent to `api.github.com`. Never put a token into `config.toml`: that file is public.
+public repositories and no further permissions is meant to suffice. It is only sent to
+`api.github.com` and kept in the session storage of the browser tab, so it is gone when the tab is closed.
+
+Tick *Remember in this browser* to keep the token in the local storage until you remove it with *Remove token*.
+It is stored unencrypted there: everyone who uses the same browser profile can read it, and so can all pages of the same
+origin, on GitHub Pages every project below `https://<user>.github.io`. Use a token without further permissions and
+with an expiry date, and do not choose this option on shared computers.
+
+Never put a token into `config.toml`: that file is public.
 
 ## Development
 

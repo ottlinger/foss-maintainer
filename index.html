@@ -54,7 +54,12 @@
           with access to public repositories and no further permissions lifts that limit.</p>
         <label for="token-input" class="form-label">Token</label>
         <input id="token-input" type="password" class="form-control" autocomplete="off" spellcheck="false" required>
-        <p class="pr-meta mt-2 mb-0">Kept in this browser tab only, sent to api.github.com only.</p>
+        <div class="form-field mt-3">
+          <input id="token-remember" type="checkbox" class="check" aria-describedby="token-hint">
+          <label for="token-remember">Remember in this browser</label>
+        </div>
+        <p id="token-hint" class="pr-meta mt-2 mb-0">Sent to api.github.com only. Without this option it is kept until this tab is closed,
+          with it unencrypted in this browser until you remove it. Do not use it on shared computers.</p>
       </div>
       <div class="dialog-footer">
         <button id="token-remove" type="button" class="btn-outline theme-danger">Remove token</button>
