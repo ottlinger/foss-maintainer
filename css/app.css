@@ -363,3 +363,14 @@
     margin-inline-end: max(0px, 3.75rem - (100vw - 100%) / 2);
   }
 }
+
+/* The form sits between the dialog and its body: pass the height on, so that the body scrolls in low windows. */
+#token-form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+#token-form > .dialog-body {
+  overflow-y: auto;
+}

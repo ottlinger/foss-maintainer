@@ -10,6 +10,14 @@ There are no versioned releases: every push to `main` that passes the tests is p
 
 - The GitHub token can optionally be remembered by the browser instead of only by the tab.
 
+### Changed
+
+- The token dialog links to a form on GitHub with name, description and an expiry of 90 days already filled in.
+
+### Fixed
+
+- The token dialog scrolls in low windows, so that its buttons stay inside the dialog.
+
 ## 2026-12-31
 
 ### Added

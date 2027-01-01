@@ -72,6 +72,13 @@ With a token (button at the top right) everything is loaded in a few requests. A
 public repositories and no further permissions is meant to suffice. It is only sent to
 `api.github.com` and kept in the session storage of the browser tab, so it is gone when the tab is closed.
 
+The app cannot use your GitHub login itself: browsers do not share it with other sites, and a login through GitHub (OAuth)
+would need a backend. Instead the token dialog links to a
+[form on GitHub with name, description and an expiry of 90 days filled in](https://github.com/settings/personal-access-tokens/new?name=FOSS+Maintainer&expires_in=90&description=FOSSMaintainer:+read+public+repositories).
+If you are logged in there, check the values, generate the token and paste it into the dialog. All values can be
+changed, and any other suitable token works as well. The link uses the
+[URL parameters documented by GitHub](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens).
+
 Tick *Remember in this browser* to keep the token in the local storage until you remove it with *Remove token*.
 It is stored unencrypted there: everyone who uses the same browser profile can read it, and so can all pages of the same
 origin, on GitHub Pages every project below `https://<user>.github.io`. Use a token without further permissions and

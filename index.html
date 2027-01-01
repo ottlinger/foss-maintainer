@@ -50,8 +50,10 @@
     <form id="token-form">
       <div class="dialog-body">
         <p>Without a token GitHub allows 60 requests per hour, enough for the builds of about 30 pull requests.
-          A <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">fine-grained token</a>
+          A fine-grained token
           with access to public repositories and no further permissions lifts that limit.</p>
+        <p><a href="https://github.com/settings/personal-access-tokens/new?name=FOSS+Maintainer&amp;expires_in=90&amp;description=FOSSMaintainer:+read+public+repositories" target="_blank" rel="noopener">Create a token on GitHub</a>:
+          name and an expiry of 90 days are filled in, both can be changed. Generate the token there and paste it here.</p>
         <label for="token-input" class="form-label">Token</label>
         <input id="token-input" type="password" class="form-control" autocomplete="off" spellcheck="false" required>
         <div class="form-field mt-3">
