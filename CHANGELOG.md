@@ -2,9 +2,9 @@
 # Changelog
 
 Notable changes to this project, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
-There are no versioned releases: every push to `main` that passes the tests is published, so entries are grouped by date.
+There are no versioned releases: every push to `main` that passes the tests is published, so entries are grouped by month.
 
-## 2027-01-01
+## 2027-01
 
 ### Added
 
@@ -18,7 +18,7 @@ There are no versioned releases: every push to `main` that passes the tests is p
 
 - The token dialog scrolls in low windows, so that its buttons stay inside the dialog.
 
-## 2026-12-31
+## 2026-12
 
 ### Added
 

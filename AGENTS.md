@@ -24,9 +24,13 @@ See [README.md](README.md) for configuration, deployment and local start.
 
 - Update [CHANGELOG.md](CHANGELOG.md) in the same commit as every notable change, without being asked. Notable is what
   users or maintainers notice: features, fixes, configuration, deployment, library updates. Skip pure refactoring and typos.
-- Add the entry under today's date (`## YYYY-MM-DD`, newest first), below `### Added`, `### Changed`, `### Fixed`,
-  `### Removed` or `### Security`. Create missing headings and leave out empty ones.
-- Write one short English sentence about the effect of the change, not about the code. Do not rewrite entries of earlier days.
+- Group entries by month: add them under the current month (`## YYYY-MM`, newest month first), never under single days.
+  Create the heading with the first notable change of a month; months without one are left out.
+- Each month has at most one of each of these headings, in this order: `### Added`, `### Changed`, `### Fixed`,
+  `### Removed`, `### Security`. Create missing headings, leave out empty ones and add new entries at the end of their list.
+- Write one short English sentence about the effect of the change, not about the code.
+- If a change only refines something that already has an entry in the current month, update that entry instead of adding
+  another one. Do not rewrite entries of earlier months.
 
 ## Code
 
